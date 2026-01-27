@@ -25,3 +25,4 @@ dist-ssr
 
 #Ajouts Manuels
 project.pdf
+*.env
