@@ -1,7 +1,16 @@
 import "./home.scss"
+import { useState, useEffect } from 'react';
+import axios from 'axios';
 
 function Home() {
-    
+
+    const [email, setEmail] = useState("");
+    const [pseudo,setPseuso] = useState("");
+    const [nom, setNomSaisi] = useState("");
+    const [birthday,setBirthday] = useState("");
+
+
+
     return (
         <>
             <div className="app-home">
@@ -11,7 +20,7 @@ function Home() {
                         <p>Email</p>
                         <input className="inputbox" type="email" name="email" />
                         
-                        <p>Nom d'affichage</p>
+                        <p>Pseudo</p>
                         <input className="inputbox" type="text" name="displayName" />
                         
                         <p>Nom utilisateur</p>
