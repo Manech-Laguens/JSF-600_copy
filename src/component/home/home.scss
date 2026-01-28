@@ -1,0 +1,90 @@
+:root {
+  --bg-dark: #36393f;
+  --bg-darker: #2f3136;
+  --bg-input: #202225;
+  --text-normal: #dcddde;
+  --text-muted: #8e9297;
+  --text-header: #ffffff;
+  --discord-blue: #5865f2;
+  --discord-blue-hover: #4752c4;
+}
+
+.app-home {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background-color: var(--bg-dark);
+  gap: 40px;
+  padding: 20px;
+  font-family: 'Whitney', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+
+.Register, .Connexion {
+  background-color: var(--bg-darker);
+  padding: 32px;
+  border-radius: 8px;
+  box-shadow: 0 8px 16px rgba(0,0,0,0.24);
+  width: 100%;
+  max-width: 420px;
+}
+
+h3 {
+  color: var(--text-header);
+  font-size: 24px;
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+p {
+  color: var(--text-muted);
+  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  margin-top: 20px;
+}
+
+.inputbox {
+  width: 100%;
+  padding: 10px;
+  background-color: var(--bg-input);
+  border: 1px solid rgba(0,0,0,0.3);
+  border-radius: 3px;
+  color: var(--text-normal);
+  font-size: 16px;
+  box-sizing: border-box;
+}
+
+.inputbox:focus {
+  outline: none;
+  border-color: #00aff4;
+}
+
+button {
+  width: 100%;
+  margin-top: 20px;
+  padding: 12px;
+  background-color: var(--discord-blue);
+  color: white;
+  border: none;
+  border-radius: 3px;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+button:hover {
+  background-color: var(--discord-blue-hover);
+}
+
+button:active {
+  background-color: #3c45a5; /* Une version plus foncée fixe pour éviter le darken() */
+}
+
+/* Style pour l'input date */
+input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(1); /* Rend l'icône du calendrier blanche */
+  cursor: pointer;
+}

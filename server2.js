@@ -28,7 +28,7 @@ app.post("/api/messages", (req, res) => {
 
   
   // Mise à jour du websocket avec envoie des infos
-
+ 
   try {
       io.emit("message_utilisateur", nouveauMsg);
       console.log(`Message reçu via POST, envoyé via WebSocket de puis le canal ${canal}`);

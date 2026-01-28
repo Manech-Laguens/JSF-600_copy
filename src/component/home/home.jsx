@@ -1,4 +1,4 @@
-
+import "./home.scss"
 
 function Home() {
     
@@ -17,11 +17,16 @@ function Home() {
                         <p>Nom utilisateur</p>
                         <input className="inputbox" type="text" name="username" />
                         
-                        <p>Mot de passe</p>
-                        <input className="inputbox" type="password" name="password" />
-                        
                         <p>Date de naissance</p>
                         <input className="inputbox" type="date" name="birthday" />
+
+                        <p>Mot de passe</p>
+                        <input className="inputbox" type="password" name="password" />
+                        <div>
+                        <button>Inscriptiopn</button>
+
+                        </div>
+                        
                     </div>
                 </div>
 
@@ -32,6 +37,11 @@ function Home() {
                     
                     <p>Mot de passe</p>
                     <input className="inputbox" type="password" name="loginPassword" />
+                    <div>
+                    <button>Connexion</button>
+
+                    </div>
+
                 </div>
             </div>
         </>
