@@ -1,13 +1,22 @@
 import { Injectable } from '@nestjs/common';
-import { RegisterAuthDto } from './dto/register-auth.dto';
+import { LoginAuthDto, RegisterAuthDto } from './dto/register-auth.dto';
 
 @Injectable()
 export class AuthService {
   register(registerAuthDto: RegisterAuthDto) {
     console.log(registerAuthDto)
+    console.log(" Service RegisterAuth ok")
 
     return "Success"
   }
+
+  login(loginAuthDto: LoginAuthDto) {
+    console.log(loginAuthDto)
+    console.log("Service LoginAuth ")
+
+    return "Success"
+  }
+
 
   findAll() {
     return `This action returns all auth`;

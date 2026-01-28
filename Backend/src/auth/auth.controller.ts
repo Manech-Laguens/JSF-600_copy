@@ -1,15 +1,21 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
 import { AuthService } from './auth.service';
-import { RegisterAuthDto } from './dto/register-auth.dto';
+import { LoginAuthDto, RegisterAuthDto } from './dto/register-auth.dto';
 
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Post('register')
-  create(@Body() registerAuthDto: RegisterAuthDto): string {
+  register(@Body() registerAuthDto: RegisterAuthDto): string {
     return this.authService.register(registerAuthDto);
   }
+
+    @Post('login')
+  login(@Body() loginAuthDto: LoginAuthDto): string {
+    return this.authService.login(loginAuthDto);
+  }
+
 
   @Get()
   findAll() {
