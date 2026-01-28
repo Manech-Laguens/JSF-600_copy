@@ -8,7 +8,7 @@ export function SignIn() {
     console.log(e);
 
     try {
-      await axios.post("http://localhost:3000/api/connexion", e);
+      await axios.post("http://localhost:3000/auth/login", { ...e });
     } catch (err) {
       console.error("Erreur lors de la demande de connexion ");
     }
