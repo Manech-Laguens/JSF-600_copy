@@ -1,15 +1,17 @@
 import { useState, useEffect } from "react";
-import "./chanel.css"; 
+import "./chanel.css";
 
 function ChatPage() {
   const [messages, setMessages] = useState([
     {
-      id: 1,
       auteur: "System",
       texte: "Bienvenue sur le serveur !",
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      avatar: "S"
-    }
+      timestamp: new Date().toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
+      avatar: "S",
+    },
   ]);
 
   const [nouveauMsg, setNouveauMsg] = useState("");
@@ -20,10 +22,13 @@ function ChatPage() {
 
     const msg = {
       id: Date.now(),
-      auteur: "Moi", 
+      auteur: "Moi",
       texte: nouveauMsg,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      avatar: "M"
+      timestamp: new Date().toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
+      avatar: "M",
     };
 
     setMessages([...messages, msg]);
@@ -32,7 +37,6 @@ function ChatPage() {
 
   return (
     <div className="discord-layout">
-      
       <nav className="sidebar">
         <div className="server-header">Mon Serveur</div>
         <div className="channels-list">
@@ -49,7 +53,6 @@ function ChatPage() {
         </div>
       </nav>
 
-    
       <main className="chat-container">
         <header className="chat-header">
           <span className="hashtag">#</span> général
@@ -70,7 +73,6 @@ function ChatPage() {
           ))}
         </div>
 
-       
         <form className="message-form" onSubmit={handleSend}>
           <div className="input-wrapper">
             <input

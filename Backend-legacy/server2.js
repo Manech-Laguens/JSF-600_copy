@@ -8,11 +8,29 @@ import { error } from 'console';
 const app = express();
 const httpServer = createServer(app);
 const io = new Server(httpServer, {
-  cors: { origin: "http://localhost:5174" } // 
+  cors: { origin: "http://localhost:5173" } // 
 });
 
 app.use(cors());
 app.use(express.json());
+
+
+// ################################## Login et inscription 
+
+app.post("api/register", (req, res) => {
+    const {email , pseudo , nom , birthday, password} = req.body;
+
+    res.status(201).json({
+        message: " recepetion de post register OK"
+    })
+
+})
+
+
+
+//################################""
+
+
 
 // post message 
 // on recupere le post , on decompose avec l'auteur et le text puis on ajoute la date de recepetion 
