@@ -1,33 +1,32 @@
 import { useState, useEffect } from "react";
+import { useSocket } from "../../context/socketContext";
 import "./chanel.css";
 import axios from "axios";
-import { io } from "socket.io-client";
-
-const socket = io("http://localhost:3000");
 
 export default function ChatPage() {
+  const { socket, isTyping, setIStyping } = useSocket();
+
   const [messages_serveur, setMessagesServer] = useState([]);
   const [messages_user, setMessagesUser] = useState("");
 
   // on active le websocket pour les messages des autres utilisateur envoyé par le serveur
   useEffect(() => {
+    if (!socket) return;
+
     socket.on("message_serveur", (msgServer) => {
       setMessagesServer((prev) => [...prev, msgServer]);
     });
-    return () => socket.off("message_serveur");
-  }, []);
+
+    return () => {
+      socket.off("message_serveur");
+      socket.off("user_typing_server");
+    };
+  }, [socket]);
 
   async function handleSend(e) {
     e.preventDefault();
 
-    // message vide
     if (!messages_user.trim()) return;
-    //  voir renvoyer un message
-
-    // const time = new Date().toLocaleTimeString([], {
-    //   hour: "2-digit",
-    //   minute: "2-digit",
-    // });
 
     const data = { text: messages_user.trim() };
 
@@ -44,6 +43,33 @@ export default function ChatPage() {
       console.error(err);
     }
   }
+
+  //########################################
+  // gestion pour le istyping
+
+  // pour le desactier au bous d un certain temps avec un chrono genre 5 sec sans augmentation de text
+
+  const handlechange = (e) => {
+    const textValue = e.target.value;
+    setMessagesUser(textValue);
+
+    if (textValue.length > 0) {
+      setIStyping(true);
+
+      socket.emit("user_typing", {
+        userName: "Nom de utilisateur",
+        isTyping: true,
+      });
+    } else {
+      setIStyping(false);
+      socket.emit("user_typing", {
+        userName: "Nom de utilisateur",
+        isTyping: false,
+      });
+    }
+  };
+
+  //##################################
 
   return (
     <div className="discord-layout">
@@ -88,7 +114,7 @@ export default function ChatPage() {
               type="text"
               placeholder="Envoyer un message dans #général"
               value={messages_user}
-              onChange={(e) => setMessagesUser(e.target.value)}
+              onChange={handlechange}
             />
           </div>
         </form>
