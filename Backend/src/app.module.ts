@@ -9,7 +9,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config'; // <-- utilise dot
 @Module({
   imports: [
     ConfigModule.forRoot({
-      envFilePath: '../config_db.env',
+      envFilePath: './config_db.env',
     }),
     MongooseModule.forRootAsync({
       imports: [ConfigModule],
