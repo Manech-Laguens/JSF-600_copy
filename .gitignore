@@ -2,7 +2,7 @@
 Backend/dist
 Backend/node_modules
 Backend/build
-
+*node_modules
 
 Frontend/dist
 Frontend/node_modules
