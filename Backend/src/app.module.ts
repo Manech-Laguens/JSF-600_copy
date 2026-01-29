@@ -9,12 +9,11 @@ import { ConfigModule, ConfigService } from '@nestjs/config'; // <-- utilise dot
 @Module({
   imports: [
     ConfigModule.forRoot({
-      isGlobal: true,
-      envFilePath: './config_db.env',
+      envFilePath: '../config_db.env',
     }),
     MongooseModule.forRootAsync({
       imports: [ConfigModule],
-      useFactory: (configService: ConfigService) => ({
+      useFactory: async (configService: ConfigService) => ({
         uri: configService.get<string>('MONGODB_URI'),
       }),
       inject: [ConfigService],
