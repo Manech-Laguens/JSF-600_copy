@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Route, Routes, BrowserRouter } from "react-router-dom";
-import Home from "./component/home/home";
-import ChatPage from "./component/chanel/chanel";
+import Home from "./pages/Home";
 import "./App.css";
 
 function App() {
@@ -12,7 +11,6 @@ function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/chat" element={<ChatPage />} />
         </Routes>
       </BrowserRouter>
     </>
