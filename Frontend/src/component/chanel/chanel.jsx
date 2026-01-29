@@ -1,47 +1,56 @@
 import { useState, useEffect } from "react";
 import "./chanel.css";
+import axios from "axios";
+import { io } from "socket.io-client";
 
-function ChatPage() {
-  const [messages, setMessages] = useState([
-    {
-      auteur: "System",
-      texte: "Bienvenue sur le serveur !",
-      timestamp: new Date().toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
-      avatar: "S",
-    },
-  ]);
+const socket = io("http://localhost:3000");
 
-  const [nouveauMsg, setNouveauMsg] = useState("");
+export default function ChatPage() {
+  const [messages_serveur, setMessagesServer] = useState([]);
+  const [messages_user, setMessagesUser] = useState("");
 
-  const handleSend = (e) => {
+  // on active le websocket pour les messages des autres utilisateur envoyé par le serveur
+  useEffect(() => {
+    socket.on("message_serveur", (msgServer) => {
+      setMessagesServer((prev) => [...prev, msgServer]);
+    });
+    return () => socket.off("message_serveur");
+  }, []);
+
+  async function handleSend(e) {
     e.preventDefault();
-    if (!nouveauMsg.trim()) return;
 
-    const msg = {
-      id: Date.now(),
-      auteur: "Moi",
-      texte: nouveauMsg,
-      timestamp: new Date().toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
-      avatar: "M",
-    };
+    // message vide
+    if (!messages_user.trim()) return;
+    //  voir renvoyer un message
 
-    setMessages([...messages, msg]);
-    setNouveauMsg("");
-  };
+    // const time = new Date().toLocaleTimeString([], {
+    //   hour: "2-digit",
+    //   minute: "2-digit",
+    // });
+
+    const data = { text: messages_user.trim() };
+
+    try {
+      // envoie du message utilisateur vers le serveur
+      await axios.post("http://localhost:3000/chat/userSend", data);
+
+      // on efface la barre de saisi pour le message
+      setMessagesUser("");
+    } catch (err) {
+      console.error(
+        "Erreur lors de l 'envoie du message utilisateur vers le serveur ",
+      );
+      console.error(err);
+    }
+  }
 
   return (
     <div className="discord-layout">
       <nav className="sidebar">
         <div className="server-header">Mon Serveur</div>
         <div className="channels-list">
-          <div className="channel active"># général</div>
-          <div className="channel"># aide-code</div>
+          /* faire un map pour tous les chanel */
           <div className="channel"># random</div>
         </div>
         <div className="user-profile">
@@ -59,15 +68,15 @@ function ChatPage() {
         </header>
 
         <div className="message-list">
-          {messages.map((m) => (
-            <div key={m.id} className="message-item">
-              <div className="message-avatar">{m.avatar}</div>
+          {messages_serveur.map((m) => (
+            <div key={/*m.id || */ m.index} className="message-item">
+              {/* <div className="message-avatar">{m.avatar}</div> */}
               <div className="message-content">
                 <div className="message-info">
-                  <span className="message-author">{m.auteur}</span>
-                  <span className="message-date">{m.timestamp}</span>
+                  {<span className="message-author">{m.auteur}</span>}
+                  {<span className="message-date">{m.date}</span>}
                 </div>
-                <p className="message-text">{m.texte}</p>
+                <p className="message-text">{m.text}</p>
               </div>
             </div>
           ))}
@@ -78,8 +87,8 @@ function ChatPage() {
             <input
               type="text"
               placeholder="Envoyer un message dans #général"
-              value={nouveauMsg}
-              onChange={(e) => setNouveauMsg(e.target.value)}
+              value={messages_user}
+              onChange={(e) => setMessagesUser(e.target.value)}
             />
           </div>
         </form>
@@ -87,5 +96,3 @@ function ChatPage() {
     </div>
   );
 }
-
-export default ChatPage;

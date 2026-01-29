@@ -2,14 +2,31 @@ import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/commo
 import { ChatService } from './chat.service';
 import { CreateChatDto } from './dto/create-chat.dto';
 import { UpdateChatDto } from './dto/update-chat.dto';
+import { ChatGateway } from './chat.gateway';
+
 
 @Controller('chat')
 export class ChatController {
-  constructor(private readonly chatService: ChatService) {}
+  constructor(
+    private readonly chatService: ChatService,
+    private readonly chatGateway : ChatGateway
+      
+  ) {}
 
-  @Post()
+  @Post('userSend')
   create(@Body() createChatDto: CreateChatDto) {
-    return this.chatService.create(createChatDto);
+    this.chatService.create(createChatDto);
+
+    // on renvoie les info aux clients du chanel 
+    this.chatGateway.server.emit('message_serveur', {
+      text: createChatDto.text,
+      date: Date.now(),
+      auteur: "Le propriétaire du message"
+    })
+
+  
+
+    return { status: 'success post userSend'};
   }
 
   @Get()

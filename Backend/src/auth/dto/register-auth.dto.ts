@@ -5,7 +5,7 @@ export class RegisterAuthDto {
     email: string
 
     @IsString()
-    @Length(1, 6)
+    @Length(1, 255)
     pseudo: string
 
     @IsString()
