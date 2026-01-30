@@ -1,3 +1,4 @@
+ 
 export default function Home() {
   return (
     <div className="min-h-screen bg-white/5">
@@ -24,7 +25,7 @@ export default function Home() {
         {/* Hero Image */}
         <img 
           className="w-full max-w-[922px] h-auto aspect-[922/599] rounded-2xl md:rounded-[32px] shadow-lg border-4 md:border-8 border-white mt-4 md:mt-6" 
-          src="https://placehold.co/922x599" 
+          src="https://placehold.co/922x599"  
           alt="Hero"
         />
 
