@@ -17,14 +17,13 @@ export class ChatController {
   create(@Body() createChatDto: CreateChatDto) {
     this.chatService.create(createChatDto);
 
+    console.log("Post userSend reçus")
     // on renvoie les info aux clients du chanel 
     this.chatGateway.server.emit('message_serveur', {
       text: createChatDto.text,
       date: Date.now(),
       auteur: "Le propriétaire du message"
     })
-
-  
 
     return { status: 'success post userSend'};
   }
