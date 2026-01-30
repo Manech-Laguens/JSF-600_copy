@@ -8,9 +8,14 @@ import { ConfigModule, ConfigService } from '@nestjs/config'; // <-- utilise dot
 
 @Module({
   imports: [
+// load les var .env
     ConfigModule.forRoot({
+      isGlobal: true,
+      //PANIK ABORD ICI!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
       envFilePath: './config_db.env',
+      envFilePath: '.env',
     }),
+    // connexion db avec .env
     MongooseModule.forRootAsync({
       imports: [ConfigModule],
       useFactory: async (configService: ConfigService) => ({
