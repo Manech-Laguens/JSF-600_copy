@@ -8,9 +8,9 @@ import { JwtStrategy } from '../jwt.strategy';
 
 @Module({
   imports: [
-    // Active l'authentification Passport pour utiliser les strategies (JWT, etc.)
+    // ajoute passport pour l'auth
     PassportModule,
-    // Configure JWT: secret depuis .env, tokens expirent en 24h
+    // jwt configuré pour la gestion des tokens
     JwtModule.registerAsync({
       imports: [ConfigModule],
       useFactory: async (configService: ConfigService) => ({
@@ -21,7 +21,7 @@ import { JwtStrategy } from '../jwt.strategy';
     }),
   ],
   controllers: [AuthController],
-  // JwtStrategy gère la validation des tokens JWT entrants
+  // jwtstrat gère validation des tokens
   providers: [AuthService, JwtStrategy],
 })
 export class AuthModule {}
