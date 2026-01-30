@@ -13,7 +13,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       secretOrKey: configService.get<string>('JWT_SECRET') || 'fallback_secret_key',
     });
   }
-
+  // paylod contient les infos que ya dans le token
   async validate(payload: any) {
     return {
       userId: payload.sub,
