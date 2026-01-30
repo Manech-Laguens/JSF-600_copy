@@ -1,4 +1,5 @@
 {
-    "editor.formatOnSave": false,
-    "vs-code-prettier-eslint.prettierLast": true
+    "editor.formatOnSave": true,
+    "vs-code-prettier-eslint.prettierLast": true,
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
 }

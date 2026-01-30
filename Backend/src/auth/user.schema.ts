@@ -11,14 +11,14 @@ export class User {
   @Prop({ required: true })
   name: string;
 
-  @Prop({ required: true })
-  lastname: string;
-
   @Prop({ required: true, unique: true, lowercase: true })
   email: string;
 
   @Prop({ required: true, minlength: 6 })
   password: string;
+
+  @Prop({ required: true, minlength: 6 })
+  birthdate: string;
 
   @Prop({
     enum: ['online', 'offline'],
