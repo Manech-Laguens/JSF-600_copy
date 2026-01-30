@@ -1,14 +1,49 @@
-import { Injectable } from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose'; //Permet l'acces au modele MongoDB
+import { Model } from 'mongoose'; //definit les fonctions disponibles
+
 import { RegisterAuthDto } from './dto/register-auth.dto';
 import { LoginAuthDto } from './dto/login-auth.dto';
+import { User, UserDocument } from './user.schema';
 
-@Injectable()
+@Injectable() //peut être injectée dans d'autres classes et sera instancé une seule fois
 export class AuthService {
-  register(registerAuthDto: RegisterAuthDto) {
-    console.log(registerAuthDto);
-    console.log(' Service RegisterAuth ok');
+  constructor(@InjectModel(User.name) private userModel: Model<UserDocument>) {}
+  async register(registerAuthDto: RegisterAuthDto) {
+    console.log(' Service RegisterAuth ok (auth.service.ts)');
 
-    return 'Success';
+    const { email, username, name, password, birthDate } = registerAuthDto;
+
+    const existingEmail = await this.userModel.findOne({ email });
+    if (existingEmail) {
+      throw new ConflictException('Cet email est déjà utilisé');
+    }
+
+    const existingUsername = await this.userModel.findOne({ username });
+    if (existingUsername) {
+      throw new ConflictException("Ce nom d'utilisateur est déjà pris");
+    }
+
+    const newUser = new this.userModel({
+      email,
+      username,
+      name,
+      password, // à modifier avec betterauth
+      birthDate,
+      status: 'offline',
+    });
+
+    await newUser.save();
+
+    return {
+      message: 'Inscription réussie',
+      user: {
+        id: newUser._id,
+        email: newUser.email,
+        username: newUser.username,
+        name: newUser.name,
+      },
+    };
   }
 
   login(loginAuthDto: LoginAuthDto) {
@@ -26,9 +61,9 @@ export class AuthService {
     return `This action returns a #${id} auth`;
   }
 
-  update(id: number, updateAuthDto) {
-    return `This action updates a #${id} auth`;
-  }
+  //update(id: number, updateAuthDto) {
+  //  return `This action updates a #${id} auth`;
+  //}
 
   updateStatus(id: string, status: string) {
     return `This action updates a #${id} #${status} auth`;

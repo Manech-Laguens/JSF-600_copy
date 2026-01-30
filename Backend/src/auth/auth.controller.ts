@@ -19,8 +19,8 @@ export class AuthController {
   //myUsersService: UsersService = nom de la variable : type --> on initialise ici
 
   @Post('register')
-  register(@Body() registerAuthDto: RegisterAuthDto): string {
-    return this.authService.register(registerAuthDto);
+  async register(@Body() registerAuthDto: RegisterAuthDto) {
+    return await this.authService.register(registerAuthDto);
   }
 
   @Post('login')
@@ -39,10 +39,10 @@ export class AuthController {
     return this.authService.findOne(+id);
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateAuthDto) {
-    return this.authService.update(+id, updateAuthDto);
-  }
+  //@Patch(':id')
+  //update(@Param('id') id: string, @Body() updateAuthDto) {
+  //  return this.authService.update(+id, updateAuthDto);
+  //}
 
   @Patch(':id/status')
   updateStatus(@Param('id') id: string, @Body('status') status: string) {

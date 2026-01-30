@@ -18,7 +18,7 @@ export class User {
   password: string;
 
   @Prop({ required: true, minlength: 6 })
-  birthdate: string;
+  birthDate: string;
 
   @Prop({
     enum: ['online', 'offline'],
@@ -31,6 +31,3 @@ export class User {
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);
-
-// tri par username
-UserSchema.index({ username: 1 }); //<--------- jsp si ça fonctionne ou si ça fait rien
