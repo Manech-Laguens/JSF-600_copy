@@ -38,4 +38,7 @@ const userSchema = new mongoose.Schema({
   }
 });
 
+//On tri les donnés dans l'ordre alphabetique par username pour les recherches
+userSchema.index({ username: 1 });
+
 export default mongoose.model('User', userSchema);
