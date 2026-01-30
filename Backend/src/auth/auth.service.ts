@@ -5,19 +5,18 @@ import { LoginAuthDto } from './dto/login-auth.dto';
 @Injectable()
 export class AuthService {
   register(registerAuthDto: RegisterAuthDto) {
-    console.log(registerAuthDto)
-    console.log(" Service RegisterAuth ok")
+    console.log(registerAuthDto);
+    console.log(' Service RegisterAuth ok');
 
-    return "Success"
+    return 'Success';
   }
 
   login(loginAuthDto: LoginAuthDto) {
-    console.log(loginAuthDto)
-    console.log("Service LoginAuth ")
+    console.log(loginAuthDto);
+    console.log('Service LoginAuth ');
 
-    return "Success"
+    return 'Success';
   }
-
 
   findAll() {
     return `This action returns all auth`;
@@ -29,6 +28,10 @@ export class AuthService {
 
   update(id: number, updateAuthDto) {
     return `This action updates a #${id} auth`;
+  }
+
+  updateStatus(id: string, status: string) {
+    return `This action updates a #${id} #${status} auth`;
   }
 
   remove(id: number) {

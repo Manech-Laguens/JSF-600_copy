@@ -14,13 +14,9 @@ import { CreateUserDto } from './dto/create_user.dto';
 @Controller('users')
 export class UsersController {
   constructor(private readonly myUsersService: UsersService) {}
-  //private : Accessible seulement dans cette classe
-  //readonly : Ne peut pas être modifié après initialisation
-  //myUsersService: UsersService = nom de la variable : type --> on initialise ici
 
   @Post()
   create(@Body() createUserDto: CreateUserDto) {
-    //
     return this.myUsersService.create(createUserDto);
   }
 
