@@ -10,7 +10,7 @@ export const SocketProvider = ({ children }) => {
   const [socket, setSocket] = useState(null);
   const [isConnected, setIsConnected] = useState(false);
   const [isInChannel, setIsInChannel] = useState(false);
-  const [isTyping, setIStyping] = useState(false);
+  const [isTyping, setIstyping] = useState(false);
   const [isStatus, setIsStatus] = useState(false);
 
   useEffect(() => {
@@ -44,7 +44,7 @@ export const SocketProvider = ({ children }) => {
         isInChannel,
         setIsInChannel,
         isTyping,
-        setIStyping,
+        setIstyping,
         isStatus,
         setIsStatus,
       }}

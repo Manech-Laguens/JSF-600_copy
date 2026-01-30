@@ -1,10 +1,14 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useSocket } from "../../context/socketContext";
 import "./chanel.css";
 import axios from "axios";
+import { useChrono } from "../../hooks/chronoHook";
 
 export default function ChatPage() {
-  const { socket, isTyping, setIStyping } = useSocket();
+  const typingTimeoutRef = useRef(null);
+
+  const { socket, isTyping, setIstyping } = useSocket();
+  const { temps, startChrono, stopChrono } = useChrono();
 
   const [messages_serveur, setMessagesServer] = useState([]);
   const [messages_user, setMessagesUser] = useState("");
@@ -53,19 +57,36 @@ export default function ChatPage() {
     const textValue = e.target.value;
     setMessagesUser(textValue);
 
-    if (textValue.length > 0) {
-      setIStyping(true);
-
+    // on envoie l info que le user ecrit
+    if (!isTyping && textValue.length > 0) {
+      setIstyping(true);
       socket.emit("user_typing", {
-        userName: "Nom de utilisateur",
+        userName: "Utilisateur ",
         isTyping: true,
       });
-    } else {
-      setIStyping(false);
+    }
+
+    // si l user tape alors on remet à zéro le compteur
+    if (typingTimeoutRef.current) {
+      clearTimeout(typingTimeoutRef.current);
+    }
+
+    // On lance un nouveau compte à rebours
+    typingTimeoutRef.current = setTimeout(() => {
+      setIstyping(false);
       socket.emit("user_typing", {
-        userName: "Nom de utilisateur",
+        userName: "utilisateur ",
         isTyping: false,
       });
+      // on relance le compteur avec le 5000ms pour qu'il soit comparé avec le SerTimeout
+      typingTimeoutRef.current = null;
+    }, 5000);
+
+    //si le user efface tout
+    if (textValue.length === 0) {
+      setIstyping(false);
+      socket.emit("user_typing", { userName: "Utilisateur", isTyping: false });
+      if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
     }
   };
 
