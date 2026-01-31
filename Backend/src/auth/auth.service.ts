@@ -12,7 +12,7 @@ export class AuthService {
   async register(registerAuthDto: RegisterAuthDto) {
     console.log(' Service RegisterAuth ok (auth.service.ts)');
 
-    const { email, username, name, password, birthDate } = registerAuthDto;
+    const { email, username, name, birthDate, password } = registerAuthDto;
 
     const existingEmail = await this.userModel.findOne({ email });
     if (existingEmail) {
