@@ -77,23 +77,66 @@ export class AuthService {
     return 'Success';
   }
 
-  findAll() {
-    return `This action returns all auth`;
+  // Ce fonction n'est implementé nulle part car on n'a pas de bouton logout actuellement
+  // il faut faire en sorte qu'il se declanche automatiquement quand on ferme le fenetre
+  async logout(id: string) {
+    console.log('Service Logout (auth.service)');
+
+    const user = await this.userModel.findById(id);
+    if (!user) {
+      throw new UnauthorizedException('Utilisateur non trouvé');
+    }
+
+    user.status = 'offline';
+    await user.save();
+
+    console.log('logout réussi (auth.service)');
+
+    return 'Succes';
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} auth`;
+  async findAll() {
+    console.log('findAll - utilisateurs appelé (auth.service.ts)');
+    //find() retourne un cursor (https://www.mongodb.com/docs/manual/core/cursors/#std-label-cursors)
+    //select() est utilisé pour inclure/exclure des segments d'un document qui sera affiché
+    return await this.userModel.find().select('-password');
   }
 
-  //update(id: number, updateAuthDto) {
-  //  return `This action updates a #${id} auth`;
-  //}
-
-  updateStatus(id: string, status: string) {
-    return `This action updates a #${id} #${status} auth`;
+  async findOne(id: string) {
+    console.log('findOne - utilisateurs appelé (auth.service.ts)');
+    const user = await this.userModel.findById(id).select('-password');
+    if (!user) {
+      throw new UnauthorizedException('Utilisateur non trouvé');
+    }
+    return user;
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} auth`;
+  update(id: string) {
+    return `This action updates a #${id} auth`;
+  }
+
+  async updateStatus(id: string, status: string) {
+    const user = await this.userModel.findById(id);
+    if (!user) {
+      throw new UnauthorizedException('Utilisateur non trouvé');
+    }
+
+    user.status = status;
+    await user.save();
+
+    return 'Succes';
+  }
+
+  async remove(id: string) {
+    //findByIdAndDelete() retourne le document trouvé (s'il est trouvé) et il l'efface
+    const result = await this.userModel.findByIdAndDelete(id);
+    if (!result) {
+      throw new UnauthorizedException('Utilisateur non trouvé');
+    }
+    console.log(
+      'Utilisateur suivant en cours de supression (auth.service):',
+      result,
+    );
+    return 'Utilisateur supprimé avec succès';
   }
 }

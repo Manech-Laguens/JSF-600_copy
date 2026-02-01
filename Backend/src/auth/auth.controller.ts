@@ -24,19 +24,23 @@ export class AuthController {
   }
 
   @Post('login')
-  async login(@Body() loginAuthDto: LoginAuthDto): Promise<string> {
+  async login(@Body() loginAuthDto: LoginAuthDto) {
     return this.authService.login(loginAuthDto);
   }
 
-  //à voir l'utilité
+  @Post('logout')
+  async logout(@Param('id') id: string) {
+    return this.authService.logout(id);
+  }
+
   @Get()
-  findAll() {
+  async findAll() {
     return this.authService.findAll();
   }
 
   @Get(':id/:test')
-  findOne(@Param('id') id: string, @Param('test') test: string) {
-    return this.authService.findOne(+id);
+  async findOne(@Param('id') id: string, @Param('test') test: string) {
+    return this.authService.findOne(id);
   }
 
   //@Patch(':id')
@@ -45,12 +49,12 @@ export class AuthController {
   //}
 
   @Patch(':id/status')
-  updateStatus(@Param('id') id: string, @Body('status') status: string) {
+  async updateStatus(@Param('id') id: string, @Body('status') status: string) {
     return this.authService.updateStatus(id, status);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.authService.remove(+id);
+  async remove(@Param('id') id: string) {
+    return this.authService.remove(id);
   }
 }
