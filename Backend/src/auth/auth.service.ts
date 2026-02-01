@@ -3,8 +3,8 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose'; //Permet l'acces au modele MongoDB
-import { Model } from 'mongoose'; //definit les fonctions disponibles
+import { InjectModel } from '@nestjs/mongoose'; // Permet l'acces au modele MongoDB
+import { Model } from 'mongoose'; // definit les fonctions disponibles
 
 import { RegisterAuthDto } from './dto/register-auth.dto';
 import { LoginAuthDto } from './dto/login-auth.dto';
@@ -13,7 +13,7 @@ import { User, UserDocument } from './user.schema';
 // Tout les fonctions sont asynchrones simplement parce que les opérations avec MongoDB sont asynchrones.
 // On peut raisonner en disant que ça prend du temps d'interroger un db du coup les fonctions definis pour l'interroger sont construit pour ne pas couper le fonctionnement du programme et de ce fait il est async
 
-@Injectable() //peut être injectée dans d'autres classes et sera instancé une seule fois
+@Injectable() // peut être injectée dans d'autres classes et sera instancé une seule fois
 export class AuthService {
   constructor(@InjectModel(User.name) private userModel: Model<UserDocument>) {}
   async register(registerAuthDto: RegisterAuthDto) {
@@ -58,7 +58,7 @@ export class AuthService {
     console.log('Service LoginAuth (auth.service)');
     const { email, password } = loginAuthDto;
 
-    const user = await this.userModel.findOne({ email }); //findOne retourne un document (la ligne dans le tableau)
+    const user = await this.userModel.findOne({ email }); // findOne retourne un document (la ligne dans le tableau)
     if (!user) {
       throw new UnauthorizedException(
         "Il n'y a pas de compte avec cet adresse mail",
@@ -95,10 +95,25 @@ export class AuthService {
     return 'Succes';
   }
 
+  async getMe(id: string) {
+    console.log('Service GetMe (auth.service)');
+
+    // select() est utilisé pour inclure/exclure des segments d'un document qui sera affiché
+    // .select('-password') = NE PAS renvoyer le mot de passe dans la réponse
+    const user = await this.userModel.findById(id).select('-password');
+
+    if (!user) {
+      throw new UnauthorizedException('Utilisateur non trouvé');
+    }
+
+    console.log('getMe réussi (auth.service)');
+
+    return user;
+  }
+
   async findAll() {
     console.log('findAll - utilisateurs appelé (auth.service.ts)');
-    //find() retourne un cursor (https://www.mongodb.com/docs/manual/core/cursors/#std-label-cursors)
-    //select() est utilisé pour inclure/exclure des segments d'un document qui sera affiché
+    // find() retourne un cursor (https://www.mongodb.com/docs/manual/core/cursors/#std-label-cursors)
     return await this.userModel.find().select('-password');
   }
 
@@ -128,7 +143,7 @@ export class AuthService {
   }
 
   async remove(id: string) {
-    //findByIdAndDelete() retourne le document trouvé (s'il est trouvé) et il l'efface
+    // findByIdAndDelete() retourne le document trouvé (s'il est trouvé) et il l'efface
     const result = await this.userModel.findByIdAndDelete(id);
     if (!result) {
       throw new UnauthorizedException('Utilisateur non trouvé');

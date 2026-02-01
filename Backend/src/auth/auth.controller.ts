@@ -18,6 +18,7 @@ export class AuthController {
   //readonly : Ne peut pas être modifié après initialisation
   //myUsersService: UsersService = nom de la variable : type --> on initialise ici
 
+  //@Body() -> Extrait le corps (body) de la requête HTTP
   @Post('register')
   async register(@Body() registerAuthDto: RegisterAuthDto) {
     return await this.authService.register(registerAuthDto);
@@ -28,9 +29,15 @@ export class AuthController {
     return this.authService.login(loginAuthDto);
   }
 
+  //@Param() -> Extrait les paramètres d'URL
   @Post('logout')
   async logout(@Param('id') id: string) {
     return this.authService.logout(id);
+  }
+
+  @Get('me')
+  async getMe(@Param('id') id: string) {
+    return this.authService.getMe(id);
   }
 
   @Get()
