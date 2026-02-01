@@ -26,8 +26,8 @@ export function Register() {
         <p>Email</p>
         <input {...register("email")} className="inputbox" type="email" />
 
-        <p>Pseudo</p>
-        <input {...register("pseudo")} className="inputbox" type="text" />
+        <p>Nom</p>
+        <input {...register("name")} className="inputbox" type="text" />
 
         <p>Nom utilisateur</p>
         <input {...register("username")} className="inputbox" type="text" />

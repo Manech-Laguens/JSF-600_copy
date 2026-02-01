@@ -1,0 +1,6 @@
+{
+  "editor.formatOnSave": true,
+  "vs-code-prettier-eslint.prettierLast": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "files.autoSave": "onWindowChange"
+}
