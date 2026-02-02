@@ -10,7 +10,7 @@ async function bootstrap() {
   });
   const auth = await createAuth(); // instance bette auth
 
-  app.use('/api/auth/*', toNodeHandler(auth)); // routes better auth
+  app.use('/api/auth', toNodeHandler(auth)); // routes better auth
 
   app.useGlobalPipes(new ValidationPipe()); // sécurité pour les dto, valide ou pas les données
 
