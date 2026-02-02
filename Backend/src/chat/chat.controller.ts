@@ -13,6 +13,9 @@ export class ChatController {
       
   ) {}
 
+  
+
+
   @Post('userSend')
   create(@Body() createChatDto: CreateChatDto) {
     this.chatService.create(createChatDto);
@@ -24,6 +27,7 @@ export class ChatController {
       date: Date.now(),
       auteur: "Le propriétaire du message"
     })
+    
 
     return { status: 'success post userSend'};
   }
