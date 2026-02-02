@@ -5,6 +5,8 @@ import { AuthModule } from './auth/auth.module';
 import { ChatModule } from './chat/chat.module';
 import { MongooseModule } from '@nestjs/mongoose';
 import { ConfigModule, ConfigService } from '@nestjs/config'; // <-- utilise dotenv
+import { ServerModule } from './server/server.module';
+import { ChannelsModule } from './channels/channels.module';
 
 @Module({
   imports: [
@@ -20,6 +22,8 @@ import { ConfigModule, ConfigService } from '@nestjs/config'; // <-- utilise dot
     }),
     AuthModule,
     ChatModule,
+    ServerModule,
+    ChannelsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
