@@ -35,10 +35,6 @@ export class AuthController {
     return this.authService.logout(id);
   }
 
-  @Get('me')
-  async getMe(@Param('id') id: string) {
-    return this.authService.getMe(id);
-  }
 
   @Get()
   async findAll() {
@@ -64,4 +60,16 @@ export class AuthController {
   async remove(@Param('id') id: string) {
     return this.authService.remove(id);
   }
+}
+
+@Controller()
+export class getController {
+  constructor(private readonly authService: AuthService) {}
+
+  @Get('me')
+  async getMe(@Param('id') id: string) {
+    return this.authService.getMe(id);
+  }
+
+
 }
