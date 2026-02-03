@@ -28,10 +28,7 @@ export class ServerController {
   }
 
   // distribut la liste des channels à laquel il a acces . a l ourture de la page 
-  @Get(":id/channels")
-  findAll(@Param('id') id : string){
-    return this.serverService.findAllChannelsByServer(+id)
-  }
+ 
 
   // // récuperation des
   // @Get(':id/channels')
