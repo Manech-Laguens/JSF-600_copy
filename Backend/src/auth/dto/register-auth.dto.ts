@@ -1,22 +1,33 @@
-import { IsDate, IsDateString, IsEmail, IsNotEmpty, IsString, Length } from "class-validator"
+import {
+  IsDateString,
+  IsEmail,
+  IsNotEmpty,
+  IsString,
+  Length,
+} from 'class-validator';
 
 export class RegisterAuthDto {
-    @IsEmail()
-    email: string
+  @IsEmail()
+  @IsNotEmpty()
+  email: string;
 
-    @IsString()
-    @Length(1, 255)
-    pseudo: string
+  @IsString()
+  @IsNotEmpty()
+  @Length(1, 255)
+  username: string;
 
-    @IsString()
-    @Length(1, 255)
-    username: string
+  @IsString()
+  @IsNotEmpty()
+  @Length(1, 255)
+  name: string;
 
-    @IsDateString()
-    @Length(1, 255)
-    birthDate: string
+  @IsDateString()
+  @IsNotEmpty()
+  @Length(1, 255)
+  birthDate: string;
 
-    @IsString()
-    @Length(1, 255)
-    password: string
+  @IsString()
+  @IsNotEmpty()
+  @Length(1, 255)
+  password: string;
 }

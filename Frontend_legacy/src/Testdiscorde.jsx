@@ -9,7 +9,7 @@ const socket = io('http://localhost:3000');
 function DiscordClone() {
   const [messages, setMessages] = useState([]);
   const [monMessage, setMonMessage] = useState("");
-  const [pseudo, setPseudo] = useState("Peter");
+  const [name, setName] = useState("Peter");
   const [canal, setCanal] = useState("General") // voir comment récuperer ça . peut etre dans le get 
 
   // ecoute du WEBSOCKET 
@@ -27,7 +27,7 @@ function DiscordClone() {
 
     try {
       await axios.post('http://localhost:3000/api/messages', {
-        auteur: pseudo,
+        auteur: name,
         texte: monMessage,
         canal: canal
       });
@@ -43,7 +43,7 @@ function DiscordClone() {
         <h3>Salons</h3>
         <div className="channel active"># général</div>
         <div className="user-settings">
-          <input value={pseudo} onChange={(e) => setPseudo(e.target.value)} title="Modifier pseudo" />
+          <input value={name} onChange={(e) => setName(e.target.value)} title="Modifier name" />
         </div>
       </div>
 
