@@ -14,8 +14,7 @@ export class User {
   @Prop({ required: true, unique: true, lowercase: true })
   email: string;
 
-  @Prop({ required: true, minlength: 6 })
-  password: string;
+  // Le mot de passe est géré par Better Auth dans une collection séparée
 
   @Prop({ required: true, minlength: 6 })
   birthDate: string;

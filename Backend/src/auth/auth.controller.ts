@@ -10,6 +10,7 @@ import {
 import { AuthService } from './auth.service';
 
 import { Session, UserSession } from '@thallesp/nestjs-better-auth';
+import { RegisterAuthDto } from './dto/register-auth.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -19,13 +20,29 @@ export class AuthController {
   //myUsersService: UsersService = nom de la variable : type --> on initialise ici
 
   //@Body() -> Extrait le corps (body) de la requête HTTP
-  @Get('me')
-  async getMe(@Session() session: UserSession) {
-    return {
-      user: session.user,
-      session: session.session,
-    };
+  @Post('register')
+  async register(@Body() registerAuthDto: RegisterAuthDto) {
+    return await this.authService.register(registerAuthDto);
   }
+
+  //  @Post('login')
+  //  async login(@Body() loginAuthDto: LoginAuthDto) {
+  //    return this.authService.login(loginAuthDto);
+  //  }
+  //
+  //  //@Param() -> Extrait les paramètres d'URL
+  //  @Post('logout')
+  //  async logout(@Param('id') id: string) {
+  //    return this.authService.logout(id);
+  //  }
+
+  //@Get('me')
+  //async getMe(@Session() session: UserSession) {
+  //  return {
+  //    user: session.user,
+  //    session: session.session,
+  //  };
+  //}
 
   @Get()
   async findAll() {

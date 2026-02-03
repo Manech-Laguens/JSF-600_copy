@@ -1,19 +1,79 @@
 import {
+  BadRequestException,
   ConflictException,
+  Inject,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose'; // Permet l'acces au modele MongoDB
 import { Model } from 'mongoose'; // definit les fonctions disponibles
+import { BetterAuthOptions } from 'better-auth';
 
 import { User, UserDocument } from './user.schema';
+import { RegisterAuthDto } from './dto/register-auth.dto';
+import { LoginAuthDto } from './dto/login-auth.dto';
 
 // Tout les fonctions sont asynchrones simplement parce que les opérations avec MongoDB sont asynchrones.
 // On peut raisonner en disant que ça prend du temps d'interroger un db du coup les fonctions definis pour l'interroger sont construit pour ne pas couper le fonctionnement du programme et de ce fait il est async
 
 @Injectable() // peut être injectée dans d'autres classes et sera instancé une seule fois
 export class AuthService {
-  constructor(@InjectModel(User.name) private userModel: Model<UserDocument>) {}
+  constructor(
+    @InjectModel(User.name) private userModel: Model<UserDocument>,
+    @Inject('BETTER_AUTH')
+    private betterAuth: ReturnType<typeof import('better-auth').betterAuth>,
+  ) {}
+  async register(registerAuthDto: RegisterAuthDto) {
+    console.log('🔐 Service RegisterAuth appelé (auth.service.ts)');
+
+    const { email, username, name, birthDate, password } = registerAuthDto;
+
+    try {
+      // Better Auth va gérer automatiquement :
+      // - Le hachage du mot de passe
+      // - La validation de l'email
+      // - La création de l'utilisateur
+      const result = await this.betterAuth.api.signUpEmail({
+        body: {
+          email,
+          password,
+          name,
+          // Les champs custom doivent être ajoutés via les plugins Better Auth
+        },
+      });
+
+      if (!result) {
+        throw new ConflictException('Erreur lors de la création du compte');
+      }
+
+      // Créer l'entrée dans votre schéma personnalisé avec les champs supplémentaires
+      const newUser = new this.userModel({
+        email,
+        username,
+        name,
+        password, // Better Auth stocke déjà le hash, mais vous gardez votre schéma
+        birthDate,
+        status: 'offline',
+      });
+
+      await newUser.save();
+
+      return {
+        message: 'Inscription réussie',
+        user: {
+          id: newUser._id,
+          email: newUser.email,
+          username: newUser.username,
+          name: newUser.name,
+        },
+      };
+    } catch (error) {
+      if (error.message?.includes('already exists')) {
+        throw new ConflictException('Cet email est déjà utilisé');
+      }
+      throw error;
+    }
+  }
 
   async getMe(id: string) {
     console.log('Service GetMe (auth.service)');
