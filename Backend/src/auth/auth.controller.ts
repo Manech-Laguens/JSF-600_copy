@@ -21,6 +21,7 @@ export class AuthController {
   //@Body() -> Extrait le corps (body) de la requête HTTP
   @Post('register')
   async register(@Body() registerAuthDto: RegisterAuthDto) {
+    console.log('PANIK AAAAAA');
     return await this.authService.register(registerAuthDto);
   }
 
@@ -34,7 +35,6 @@ export class AuthController {
   async logout(@Param('id') id: string) {
     return this.authService.logout(id);
   }
-
 
   @Get()
   async findAll() {
@@ -70,6 +70,4 @@ export class getController {
   async getMe(@Param('id') id: string) {
     return this.authService.getMe(id);
   }
-
-
 }
