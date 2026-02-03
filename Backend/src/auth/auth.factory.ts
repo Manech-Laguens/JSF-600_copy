@@ -19,7 +19,4 @@ export async function createAuth() {
       expiresIn: 604800, // 7 jours en secondes
     },
   });
-
-  // Faire un error handler au cas ou la db est down mais
-  // overkill en mon humble opinion
 }
