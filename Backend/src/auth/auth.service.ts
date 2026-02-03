@@ -5,17 +5,22 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose'; // Permet l'acces au modele MongoDB
 import { Model } from 'mongoose'; // definit les fonctions disponibles
+import * as bcrypt from 'bcrypt';
 
 import { RegisterAuthDto } from './dto/register-auth.dto';
 import { LoginAuthDto } from './dto/login-auth.dto';
 import { User, UserDocument } from './user.schema';
+import { JwtService } from '@nestjs/jwt';
 
 // Tout les fonctions sont asynchrones simplement parce que les opérations avec MongoDB sont asynchrones.
 // On peut raisonner en disant que ça prend du temps d'interroger un db du coup les fonctions definis pour l'interroger sont construit pour ne pas couper le fonctionnement du programme et de ce fait il est async
 
 @Injectable() // peut être injectée dans d'autres classes et sera instancé une seule fois
 export class AuthService {
-  constructor(@InjectModel(User.name) private userModel: Model<UserDocument>) {}
+  constructor(
+    @InjectModel(User.name) private userModel: Model<UserDocument>,
+    private jwtService: JwtService,
+  ) {}
   async register(registerAuthDto: RegisterAuthDto) {
     console.log(' Service RegisterAuth ok (auth.service.ts)');
 
@@ -31,11 +36,13 @@ export class AuthService {
       throw new ConflictException("Ce nom d'utilisateur est déjà pris");
     }
 
+    const hashedPassword = await bcrypt.hash(password, 10);
+
     const newUser = new this.userModel({
       email,
       username,
       name,
-      password, // à modifier avec betterauth parce que là il y a ZERO sécurtié
+      password: hashedPassword,
       birthDate,
       status: 'offline',
     });
@@ -65,16 +72,23 @@ export class AuthService {
       );
     }
 
-    if (user.password !== password) {
+    const isPasswordValid = await bcrypt.compare(password, user.password);
+    if (!isPasswordValid) {
       throw new UnauthorizedException('Mot de passe incorrect');
     }
+
     // rend l'utilisateur online directement mais à voir si on met en place le changement manuel des status
     user.status = 'online';
     await user.save();
 
-    console.log('login réussi (auth.service)');
+    user.status = 'online';
+    await user.save();
 
-    return 'Success';
+    const token = this.jwtService.sign({
+      userId: user._id,
+      email: user.email,
+    });
+    return token;
   }
 
   // Ce fonction n'est implementé nulle part car on n'a pas de bouton logout actuellement

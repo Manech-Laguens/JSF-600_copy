@@ -35,7 +35,6 @@ export class AuthController {
     return this.authService.logout(id);
   }
 
-
   @Get()
   async findAll() {
     return this.authService.findAll();
@@ -70,6 +69,4 @@ export class getController {
   async getMe(@Param('id') id: string) {
     return this.authService.getMe(id);
   }
-
-
 }
