@@ -6,8 +6,6 @@ import {
 import { InjectModel } from '@nestjs/mongoose'; // Permet l'acces au modele MongoDB
 import { Model } from 'mongoose'; // definit les fonctions disponibles
 
-import { RegisterAuthDto } from './dto/register-auth.dto';
-import { LoginAuthDto } from './dto/login-auth.dto';
 import { User, UserDocument } from './user.schema';
 
 // Tout les fonctions sont asynchrones simplement parce que les opérations avec MongoDB sont asynchrones.
@@ -16,84 +14,6 @@ import { User, UserDocument } from './user.schema';
 @Injectable() // peut être injectée dans d'autres classes et sera instancé une seule fois
 export class AuthService {
   constructor(@InjectModel(User.name) private userModel: Model<UserDocument>) {}
-  async register(registerAuthDto: RegisterAuthDto) {
-    console.log(' Service RegisterAuth ok (auth.service.ts)');
-
-    const { email, username, name, birthDate, password } = registerAuthDto;
-
-    const existingEmail = await this.userModel.findOne({ email });
-    if (existingEmail) {
-      throw new ConflictException('Cet email est déjà utilisé');
-    }
-
-    const existingUsername = await this.userModel.findOne({ username });
-    if (existingUsername) {
-      throw new ConflictException("Ce nom d'utilisateur est déjà pris");
-    }
-
-    const newUser = new this.userModel({
-      email,
-      username,
-      name,
-      password, // à modifier avec betterauth parce que là il y a ZERO sécurtié
-      birthDate,
-      status: 'offline',
-    });
-
-    await newUser.save();
-
-    return {
-      message: 'Inscription réussie',
-      user: {
-        id: newUser._id,
-        email: newUser.email,
-        username: newUser.username,
-        name: newUser.name,
-      },
-    };
-  }
-
-  async login(loginAuthDto: LoginAuthDto) {
-    console.log(loginAuthDto);
-    console.log('Service LoginAuth (auth.service)');
-    const { email, password } = loginAuthDto;
-
-    const user = await this.userModel.findOne({ email }); // findOne retourne un document (la ligne dans le tableau)
-    if (!user) {
-      throw new UnauthorizedException(
-        "Il n'y a pas de compte avec cet adresse mail",
-      );
-    }
-
-    if (user.password !== password) {
-      throw new UnauthorizedException('Mot de passe incorrect');
-    }
-    // rend l'utilisateur online directement mais à voir si on met en place le changement manuel des status
-    user.status = 'online';
-    await user.save();
-
-    console.log('login réussi (auth.service)');
-
-    return 'Success';
-  }
-
-  // Ce fonction n'est implementé nulle part car on n'a pas de bouton logout actuellement
-  // il faut faire en sorte qu'il se declanche automatiquement quand on ferme le fenetre
-  async logout(id: string) {
-    console.log('Service Logout (auth.service)');
-
-    const user = await this.userModel.findById(id);
-    if (!user) {
-      throw new UnauthorizedException('Utilisateur non trouvé');
-    }
-
-    user.status = 'offline';
-    await user.save();
-
-    console.log('logout réussi (auth.service)');
-
-    return 'Succes';
-  }
 
   async getMe(id: string) {
     console.log('Service GetMe (auth.service)');
@@ -125,7 +45,7 @@ export class AuthService {
     }
     return user;
   }
-
+  // À IMPLEMENTER SI ON A UN PAGE POUR LE FAIRE
   update(id: string) {
     return `This action updates a #${id} auth`;
   }
