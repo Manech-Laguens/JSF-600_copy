@@ -6,7 +6,9 @@
   align-items: center;
   padding: 12px 0;
   gap: 8px;
-  overflow-y: auto;
+  overflow-y: visible;
+  overflow-x: visible;
+  z-index: 10;
 }
 
 .server-item-wrapper {
@@ -47,7 +49,15 @@
   background-color: #36393f;
 }
 
+.server-item.server-join {
+  background-color: #36393f;
+}
+
 .server-item.server-add:hover {
+  background-color: #3ba55d;
+}
+
+.server-join:hover {
   background-color: #3ba55d;
 }
 
@@ -55,7 +65,15 @@
   color: #3ba55d;
 }
 
+.server-join {
+  color: #3ba55d;
+}
+
 .server-item.server-add:hover svg {
+  color: white;
+}
+
+.server-join:hover svg {
   color: white;
 }
 
@@ -83,4 +101,29 @@
   background-color: #36393f;
   border-radius: 1px;
   margin: 4px 0;
+}
+.server-tooltip {
+  position: absolute;
+  left: 130%;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+  z-index: 99999;
+}
+
+.server-item-wrapper:hover .server-tooltip {
+  opacity: 1;
+}
+
+.PopUp {
+  position: absolute;
+  top: 50vh;
+  height: 100px;
+  width: 100px;
+  background: rgb(0, 0, 0);
+  left: 50vw;
 }
