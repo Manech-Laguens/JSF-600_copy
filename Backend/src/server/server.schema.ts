@@ -29,11 +29,8 @@ export class Server {
   @Prop({ required: true, trim: true })
   name: string;
 
-  @Prop({ trim: true })
+  @Prop({ trim: true, default: '' })
   description: string;
-
-  @Prop()
-  icon: string;
 
   @Prop({ type: Types.ObjectId, ref: 'User', required: true })
   ownerId: Types.ObjectId;

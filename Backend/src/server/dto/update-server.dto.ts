@@ -19,10 +19,6 @@ export class UpdateServerDto {
     message: 'La description ne peut pas dépasser 500 caractères',
   })
   description?: string;
-
-  @IsString()
-  @IsOptional()
-  icon?: string;
 }
 
 export class JoinServerDto {

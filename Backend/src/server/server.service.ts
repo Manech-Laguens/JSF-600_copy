@@ -39,10 +39,7 @@ export class ServerService {
   }
 
   // Vérifie si l'utilisateur a la permission
-  private getMemberRole(
-    server: ServerDocument,
-    userId: string,
-  ): UserRole | null {
+  private getMemberRole(server: ServerDocument, userId: string) {
     if (server.ownerId.toString() === userId) {
       return UserRole.OWNER;
     }
@@ -52,7 +49,7 @@ export class ServerService {
 
   private hasAdminPermission(server: ServerDocument, userId: string): boolean {
     const role = this.getMemberRole(server, userId);
-    return role === UserRole.OWNER || role === UserRole.ADMIN;
+    return role !== UserRole.MEMBER;
   }
 
   // LES REQUETTES
@@ -89,7 +86,6 @@ export class ServerService {
         id: newServer._id,
         name: newServer.name,
         description: newServer.description,
-        icon: newServer.icon,
         inviteCode: newServer.inviteCode,
         ownerId: newServer.ownerId,
       },
@@ -112,6 +108,7 @@ export class ServerService {
   //
   //  return user.serverIds;
   //}
+
   //GET /server/{id} - Get server details
   async findOne(serverId: string, userId: string) {
     console.log('Service FindOneServer (server.service)');
@@ -162,7 +159,6 @@ export class ServerService {
       );
     }
 
-    //
     if (updateServerDto.name) server.name = updateServerDto.name;
     if (updateServerDto.description !== undefined)
       server.description = updateServerDto.description;

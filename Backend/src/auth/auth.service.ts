@@ -11,7 +11,6 @@ import { RegisterAuthDto } from './dto/register-auth.dto';
 import { LoginAuthDto } from './dto/login-auth.dto';
 import { User, UserDocument } from './user.schema';
 import { JwtService } from '@nestjs/jwt';
-import { response } from 'express';
 
 // Tout les fonctions sont asynchrones simplement parce que les opérations avec MongoDB sont asynchrones.
 // On peut raisonner en disant que ça prend du temps d'interroger un db du coup les fonctions definis pour l'interroger sont construit pour ne pas couper le fonctionnement du programme et de ce fait il est async
@@ -79,9 +78,6 @@ export class AuthService {
     }
 
     // rend l'utilisateur online directement mais à voir si on met en place le changement manuel des status
-    user.status = 'online';
-    await user.save();
-
     user.status = 'online';
     await user.save();
 
