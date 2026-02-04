@@ -1,0 +1,96 @@
+import { useState, useEffect } from "react";
+import ServerList from "./Serverlist";
+import ChannelList from "./Channellist";
+import ChatArea from "./Chatarea";
+import MemberList from "./Messagelist";
+import "./ChatPage.css";
+
+//  demo pour l'exemple
+const MOCK_SERVERS = [
+  { id: 1, name: "Gaming Squad", icon: "🎮" },
+  { id: 2, name: "Dev Team", icon: "💻" },
+  { id: 3, name: "Amis", icon: "🎉" },
+];
+
+const MOCK_CHANNELS = {
+  1: [
+    { id: 1, name: "général", serverId: 1 },
+    { id: 2, name: "jeux-vidéo", serverId: 1 },
+    { id: 3, name: "memes", serverId: 1 },
+  ],
+  2: [
+    { id: 4, name: "dev-général", serverId: 2 },
+    { id: 5, name: "code-review", serverId: 2 },
+    { id: 6, name: "bugs", serverId: 2 },
+  ],
+  3: [
+    { id: 7, name: "discussion", serverId: 3 },
+    { id: 8, name: "photos", serverId: 3 },
+  ],
+};
+
+const MOCK_USERS = [
+  { id: 1, username: "Alice", avatar: "👩", status: "online" },
+  { id: 2, username: "Bob", avatar: "👨", status: "online" },
+  { id: 3, username: "Charlie", avatar: "🧑", status: "idle" },
+  { id: 4, username: "David", avatar: "👤", status: "dnd" },
+  { id: 5, username: "Emma", avatar: "👧", status: "offline" },
+];
+
+export default function ChatPage() {
+  const [selectedServer, setSelectedServer] = useState(1);
+  const [selectedChannel, setSelectedChannel] = useState(1);
+  const [servers, setServers] = useState(MOCK_SERVERS);
+  const [channels, setChannels] = useState(MOCK_CHANNELS);
+  const [users, setUsers] = useState(MOCK_USERS);
+  const [currentUserStatus, setCurrentUserStatus] = useState("online");
+
+  // Charger les channels quand le serveur change
+  useEffect(() => {
+    if (selectedServer) {
+      const firstChannel = channels[selectedServer]?.[0];
+      if (firstChannel) {
+        setSelectedChannel(firstChannel.id);
+      }
+    }
+  }, [selectedServer, channels]);
+
+  const handleServerChange = (serverId) => {
+    setSelectedServer(serverId);
+  };
+
+  const handleChannelChange = (channelId) => {
+    setSelectedChannel(channelId);
+  };
+
+  const handleStatusChange = (newStatus) => {
+    setCurrentUserStatus(newStatus);
+  };
+
+  const currentServerName = servers.find((s) => s.id === selectedServer)?.name;
+  const currentChannels = channels[selectedServer] || [];
+  const currentChannel = currentChannels.find((c) => c.id === selectedChannel);
+
+  return (
+    <div className="chat-page">
+      <ServerList
+        servers={servers}
+        selectedServer={selectedServer}
+        onServerChange={handleServerChange}
+      />
+
+      <ChannelList
+        serverName={currentServerName}
+        channels={currentChannels}
+        selectedChannel={selectedChannel}
+        onChannelChange={handleChannelChange}
+        currentUserStatus={currentUserStatus}
+        onStatusChange={handleStatusChange}
+      />
+
+      <ChatArea channel={currentChannel} selectedChannel={selectedChannel} />
+
+      <MemberList users={users} />
+    </div>
+  );
+}

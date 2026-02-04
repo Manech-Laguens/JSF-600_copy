@@ -1,0 +1,33 @@
+.chat-page {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+  background-color: #36393f;
+  color: #dcddde;
+  overflow: hidden;
+}
+
+/* Scrollbar personnalisé */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background-color: #202225;
+  border-radius: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: #1a1c1f;
+}
+
+/* Pour Firefox */
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #202225 transparent;
+}

@@ -1,0 +1,86 @@
+.server-list {
+  width: 72px;
+  background-color: #202225;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 0;
+  gap: 8px;
+  overflow-y: auto;
+}
+
+.server-item-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.server-item {
+  width: 48px;
+  height: 48px;
+  border-radius: 24px;
+  background-color: #36393f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 24px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.server-item:hover {
+  border-radius: 16px;
+  background-color: #5865f2;
+}
+
+.server-item.active {
+  border-radius: 16px;
+  background-color: #5865f2;
+}
+
+.server-item.server-home {
+  background-color: #5865f2;
+}
+
+.server-item.server-add {
+  background-color: #36393f;
+}
+
+.server-item.server-add:hover {
+  background-color: #3ba55d;
+}
+
+.server-item.server-add svg {
+  color: #3ba55d;
+}
+
+.server-item.server-add:hover svg {
+  color: white;
+}
+
+.server-indicator {
+  position: absolute;
+  left: -2px;
+  height: 0;
+  width: 4px;
+  background-color: white;
+  border-radius: 0 4px 4px 0;
+  transition: all 0.2s ease;
+}
+
+.server-item-wrapper:hover .server-indicator {
+  height: 20px;
+}
+
+.server-indicator.active {
+  height: 40px;
+}
+
+.server-separator {
+  width: 32px;
+  height: 2px;
+  background-color: #36393f;
+  border-radius: 1px;
+  margin: 4px 0;
+}

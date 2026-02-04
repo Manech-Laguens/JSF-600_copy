@@ -1,0 +1,93 @@
+import { useState, useRef, useEffect } from "react";
+import { Hash, Search, Users } from "lucide-react";
+import MessageList from "./Messagelist";
+import MessageInput from "./Messageinput";
+import "./ChatArea.css";
+import { SocketProvider } from "../../context/socketContext";
+import axios from "axios";
+
+export default function ChatArea({ channel, selectedChannel }) {
+  const [messages, setMessages] = useState({});
+  const [socket, setSocket] = useState(null);
+  const apiUrl = import.meta.env.VITE_API_URL;
+
+  // on active le websocket pour les messages des autres utilisateur envoyé par le serveur
+  useEffect(() => {
+    if (!socket) return;
+
+    socket.on("message_serveur", (msgServer) => {
+      handleNewMessage(msgServer);
+    });
+
+    return () => {
+      socket.off("message_serveur");
+      socket.off("user_typing_server");
+    };
+  }, [socket]);
+
+  // Gérer les nouveaux messages reçus via WebSocket
+  const handleNewMessage = (newMessage) => {
+    setMessages((prev) => ({
+      ...prev,
+      [newMessage.channelId]: [
+        ...(prev[newMessage.channelId] || []),
+        newMessage,
+      ],
+    }));
+  };
+
+  // Envoyer un message en post ()
+  async function handleSend(messageData) {
+    if (!messageData || !messageData.content) return;
+
+    try {
+      if (messageData.type === "text") {
+        console.log(
+          "Message de type text entrant dans le handleSend de chatarea.jsx",
+        );
+
+        await axios.post(`${apiUrl}/chat/userSend`, {
+          text: messageData.content.trim(),
+          channelId: selectedChannel,
+        });
+      } else if (messageData.type === "audio") {
+        console.log("Message entrant en audio");
+
+        const formData = new FormData();
+        formData.append("file", messageData.file);
+        formData.append("channelId", selectedChannel);
+
+        await axios.post(`${apiUrl}/chat/userAudio`, formData);
+      }
+    } catch (err) {
+      // Le catch doit suivre immédiatement la fermeture du try
+      console.error("Erreur lors de l'envoi :", err);
+    }
+  }
+  const currentMessages = messages[selectedChannel] || [];
+  return (
+    <div className="chat-area">
+      {/* En-tête du channel */}
+      <div className="chat-header">
+        <div className="chat-header-left">
+          <Hash size={24} strokeWidth={2} />
+          <h2>{channel?.name}</h2>
+        </div>
+        <div className="chat-header-right">
+          <button className="header-btn">
+            <Search size={20} />
+          </button>
+          <button className="header-btn">
+            <Users size={20} />
+          </button>
+        </div>
+      </div>
+
+      {/* Liste des messages */}
+      <MessageList messages={currentMessages} />
+
+      {/* Zone de saisie */}
+      <MessageInput channelName={channel?.name} onSendMessage={handleSend} />
+    </div>
+  );
+}
