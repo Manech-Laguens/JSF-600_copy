@@ -45,7 +45,7 @@ export default function ChatArea({ channel, selectedChannel }) {
         console.log(
           "Message de type text entrant dans le handleSend de chatarea.jsx",
         );
-
+        // envoi sur la route avec controle DTO
         await axios.post(`${apiUrl}/chat/userSend`, {
           text: messageData.content.trim(),
           channelId: selectedChannel,

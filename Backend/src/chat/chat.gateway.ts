@@ -1,14 +1,19 @@
-import { SubscribeMessage, WebSocketGateway, WebSocketServer, ConnectedSocket, MessageBody } from '@nestjs/websockets';
+import {
+  SubscribeMessage,
+  WebSocketGateway,
+  WebSocketServer,
+  ConnectedSocket,
+  MessageBody,
+} from '@nestjs/websockets';
+import { Client } from 'node_modules/socket.io/dist/client';
 import { Server, Socket } from 'socket.io';
 
 @WebSocketGateway({
-cors: {
-    origin: 'http://localhost:5173'
+  cors: {
+    origin: 'http://localhost:5173',
   },
 })
-
 export class ChatGateway {
-
   @WebSocketServer()
   server: Server;
 
@@ -17,15 +22,31 @@ export class ChatGateway {
     return 'Hello world!';
   }
 
-  @SubscribeMessage("user_typing")
+  @SubscribeMessage('user_typing')
   handleTyping(
-    @MessageBody() data: { userName: string, isTyping: boolean },
-    @ConnectedSocket() client: Socket
+    @MessageBody() data: { userName: string; isTyping: boolean },
+    @ConnectedSocket() client: Socket,
   ) {
     // on envoie que au autre pas sa soit meme ( voir pour mettre les chanel en dynamque ou dans le context)
     client.broadcast.emit('user_typing_server', data);
     console.log(`${data.userName} est en train d'ecrire :  ${data.isTyping}`);
   }
 
+  @SubscribeMessage('update_user_status')
+  handleStatusUpdate(
+    @MessageBody() data: { status: string },
+    @ConnectedSocket() client: Socket,
+  ) {
+    const status = {
+      socketId: client.id,
+      status: data.status,
+    };
 
+    // envoie du status à tous les autres
+    client.broadcast.emit('user_status_changed', status);
+
+    console.log(
+      `Statut mis à jour pour ${client.id} : ${data.status} dans chat.gateways`,
+    );
+  }
 }
