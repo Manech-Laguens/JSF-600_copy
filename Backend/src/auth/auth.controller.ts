@@ -6,10 +6,12 @@ import {
   Patch,
   Param,
   Delete,
+  Res,
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { RegisterAuthDto } from './dto/register-auth.dto';
 import { LoginAuthDto } from './dto/login-auth.dto';
+import type { Response } from 'express';
 
 @Controller('auth')
 export class AuthController {
@@ -25,8 +27,18 @@ export class AuthController {
   }
 
   @Post('login')
-  async login(@Body() loginAuthDto: LoginAuthDto) {
-    return this.authService.login(loginAuthDto);
+  async login(
+    @Body() loginAuthDto: LoginAuthDto,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const token = this.authService.login(loginAuthDto);
+
+    res.cookie('jwt', token, {
+      httpOnly: true,
+      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 jours
+    });
+
+    return await token;
   }
 
   //@Param() -> Extrait les paramètres d'URL
@@ -34,7 +46,6 @@ export class AuthController {
   async logout(@Param('id') id: string) {
     return this.authService.logout(id);
   }
-
 
   @Get()
   async findAll() {
@@ -70,6 +81,4 @@ export class getController {
   async getMe(@Param('id') id: string) {
     return this.authService.getMe(id);
   }
-
-
 }

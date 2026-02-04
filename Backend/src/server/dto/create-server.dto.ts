@@ -1,30 +1,22 @@
-import { IsString, Length } from "class-validator"
+import {
+  IsString,
+  IsNotEmpty,
+  IsOptional,
+  MinLength,
+  MaxLength,
+} from 'class-validator';
 
 export class CreateServerDto {
+  @IsString()
+  @IsNotEmpty({ message: 'Le nom du serveur est requis' })
+  @MinLength(3, { message: 'Le nom doit contenir au moins 3 caractères' })
+  @MaxLength(50, { message: 'Le nom ne peut pas dépasser 50 caractères' })
+  name: string;
 
-    @IsString()
-    @Length(1, 30)
-    nameChannel: string
-
-
-    @IsString()
-    @Length(1, 255)
-    idServer: string
-
+  @IsString()
+  @IsOptional()
+  @MaxLength(500, {
+    message: 'La description ne peut pas dépasser 500 caractères',
+  })
+  description?: string;
 }
-
-export class CreateServerDto2 {
-
-
-    @IsString()
-    @Length(1, 255)
-    idServer: string
-
-
-}
-
-
-
-
-
-
