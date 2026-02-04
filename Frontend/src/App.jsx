@@ -3,6 +3,7 @@ import { SocketProvider } from "./context/socketContext";
 import { Route, Routes, BrowserRouter } from "react-router-dom";
 import Home from "./pages/Home";
 import "./App.css";
+import RegisterLogin from "./pages/RegLog";
 
 function App() {
   return (
@@ -11,6 +12,7 @@ function App() {
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Home />} />
+            <Route path="/register&login" element={<RegisterLogin />} />
 
             {/* <Route path="/chat" element={<ChatPage />} /> */}
           </Routes>
