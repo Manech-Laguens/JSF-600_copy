@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { io } from "socket.io-client";
-
+import { fetcher } from "../lib/axios";
 // context pour la gestion des divers websocket avec la connexion, deconnexion,le channel connecté, le status,
 // le is tapping , ect...
 
