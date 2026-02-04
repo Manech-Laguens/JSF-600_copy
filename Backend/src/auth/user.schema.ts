@@ -25,6 +25,9 @@ export class User {
     default: 'offline',
   })
   status: string;
+//
+  //@Prop({ type: [string], default: [] })
+  //servers: string[];
 
   @Prop({ default: Date.now })
   timestamp_creation: Date;
