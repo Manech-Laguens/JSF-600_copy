@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { SocketProvider } from "./context/socketContext";
 import { Route, Routes, BrowserRouter } from "react-router-dom";
-import Home from "./component/home/home";
+import Register from "./component/register/reglog";
+// import Home from "./component/home/home";
 //import ChatPage from "./component/chanel/chanel";
 import ChatPage from "./component/chanel/Chatpage";
 
@@ -13,7 +14,8 @@ function App() {
       <SocketProvider>
         <BrowserRouter>
           <Routes>
-            <Route path="/" element={<Home />} />
+            {/* <Route path="/" element={<Home />} /> */}
+            <Route path="/" element={<Register />} />
             <Route path="/chat" element={<ChatPage />} />
           </Routes>
         </BrowserRouter>
