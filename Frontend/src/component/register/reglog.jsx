@@ -13,12 +13,12 @@ export default function RegLog() {
         <form className="form-inscription">
           <div className="input-field">
             <label className="input-label">Nom</label>
-            <input className="input" type="text" placeholder="Value" />
+            <input className="input" type="text" placeholder="Jean" />
           </div>
 
           <div className="input-field">
             <label className="input-label">Nom d'utilisateur</label>
-            <input className="input" type="text" placeholder="Value" />
+            <input className="input" type="text" placeholder="JeanDu75" />
           </div>
 
           <div className="input-field">

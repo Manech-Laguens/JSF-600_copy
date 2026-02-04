@@ -1,12 +1,32 @@
-import { Hash, Plus } from "lucide-react";
+import { Hash, Plus, ArrowBigRightDash } from "lucide-react";
 import "./ServerList.css";
 import { useChrono } from "../../hooks/chronoHook";
+import { useState, useRef, useEffect } from "react";
 
 export default function ServerList({
   servers,
   selectedServer,
   onServerChange,
 }) {
+  const [popupIsOpen, setPopupIsOpen] = useState(false);
+  const [joinServerCode, setServerCode] = useState("");
+  const popupRef = useRef(null);
+
+  function handleJoinServer() {}
+
+  useEffect(() => {
+    function handleClickOutside(e) {
+      if (popupRef.current && !popupRef.current.contains(e.target)) {
+        setPopupIsOpen(false);
+      }
+      if (setPopupIsOpen == false) {
+      }
+    }
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
   return (
     <div className="server-list">
       {/* Icône Home */}
@@ -28,9 +48,12 @@ export default function ServerList({
           >
             {server.icon}
           </div>
+
           <div
             className={`server-indicator ${selectedServer === server.id ? "active" : ""}`}
           ></div>
+
+          <div className="server-tooltip">{server.name}</div>
         </div>
       ))}
 
@@ -38,8 +61,31 @@ export default function ServerList({
       <div className="server-item-wrapper">
         <div className="server-item server-add">
           <Plus size={24} strokeWidth={2.5} />
+          <div className="server-tooltip">Créer un serveur</div>
         </div>
       </div>
+
+      {/* Bouton rejoindre un serveur */}
+      <div className="server-item-wrapper" onClick={() => setPopupIsOpen(true)}>
+        <div className="server-item server-join">
+          <ArrowBigRightDash size={24} strokeWidth={2.5} />
+          <div className="server-tooltip">Rejoindre un serveur</div>
+        </div>
+      </div>
+
+      {popupIsOpen && (
+        <div className="PopUp" ref={popupRef}>
+          <input
+            type="text"
+            value={joinServerCode}
+            placeholder="code du serveur"
+            onChange={(e) => setServerCode(e.target.value)}
+          ></input>
+          <button type="button" onClick={handleJoinServer}>
+            Entrer
+          </button>
+        </div>
+      )}
     </div>
   );
 }
