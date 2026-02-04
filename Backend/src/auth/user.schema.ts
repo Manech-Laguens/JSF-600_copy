@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Document } from 'mongoose';
+import { Document, Types } from 'mongoose';
 
 export type UserDocument = User & Document;
 
@@ -25,9 +25,9 @@ export class User {
     default: 'offline',
   })
   status: string;
-//
-  //@Prop({ type: [string], default: [] })
-  //servers: string[];
+
+  @Prop({ type: [Types.ObjectId], ref: 'Server', default: [] })
+  serverIds: Types.ObjectId[];
 
   @Prop({ default: Date.now })
   timestamp_creation: Date;

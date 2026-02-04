@@ -1,59 +1,112 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, BadRequestException } from '@nestjs/common';
+/* eslint-disable @typescript-eslint/no-unused-vars */
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+/* eslint-disable @typescript-eslint/await-thenable */
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Param,
+  Delete,
+  Put,
+  Request,
+} from '@nestjs/common';
 import { ServerService } from './server.service';
 import { CreateServerDto } from './dto/create-server.dto';
-import { UpdateServerDto } from './dto/update-server.dto';
-import { join } from 'path';
+import {
+  JoinServerDto,
+  UpdateMemberRoleDto,
+  UpdateServerDto,
+} from './dto/update-server.dto';
+
+// import { JwtAuthGuard } from '../auth/jwt-auth.guard'; // À décommenter quand vous aurez le guard
 
 @Controller('servers')
+// @UseGuards(JwtAuthGuard) // À décommenter pour protéger toutes les routes
 export class ServerController {
   constructor(private readonly serverService: ServerService) {}
 
-  //#######################################################
-
-  // création du nouveau channel avec impossition d'un dto.
-  @Post(":id/channels")
-  create(
-  @Param('id') idServerUrl : string, // id du serveur
-  @Body() data : CreateServerDto) {
-    console.log (`Post sur l IDserveur  : ${data.idServer} avec un nom de channel : ${data.nameChannel}`)
-
-      // code pour creer en bdd un serveur avec le user en propriétaire 
-
-      // petit secu de parano. on interdit l'acces si l'id serveur cliqué et pas identique au id serveur utilisateur
-    if (idServerUrl !== data.idServer) {
-      throw new BadRequestException("Tentative de corruption de serveur");
-    }
-
-    return "Ok";
+  // POST /servers - Create a new server
+  @Post()
+  async create(@Body() createServerDto: CreateServerDto, @Request() req) {
+    // req.user?.id = Si req.user est undefined/null → retourne undefined (pas d'erreur)
+    // req.user.id = Si req.user est undefined/null → ERREUR : "Cannot read property 'userId' of undefined"
+    const userId = req.user?.id;
+    return await this.serverService.create(createServerDto, userId);
   }
 
-  // distribut la liste des channels à laquel il a acces . a l ourture de la page 
- 
+  //// GET /servers - List user's servers
+  //@Get()
+  //async findAll(@Request() req) {
+  //  const userId = req.user?.id;
+  //  return await this.serverService.findUsersServers(userId);
+  //}
 
-  // // récuperation des
-  // @Get(':id/channels')
-  // //@useAuth(authGuard) 
-  // async sendListServers(
-  //   @Param('id') id: string, /*@AuthSession session */) {
-  //     console.log(`Un utilisateur tente de ce connecter au serveur ${id}`)
-    
-
-  //   return this.serverService.create(id);
-  // }
- 
-
+  // GET /servers/:id - Obtenir les détails d'un serveur
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.serverService.findOne(+id);
+  async findOne(@Param('id') id: string, @Request() req) {
+    const userId = req.user?.id;
+    return await this.serverService.findOne(id, userId);
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateServerDto: UpdateServerDto) {
-    return this.serverService.update(+id, updateServerDto);
+  // PUT /servers/{id} - Update server
+  @Put(':id')
+  async update(
+    @Param('id') id: string,
+    @Body() updateServerDto: UpdateServerDto,
+    @Request() req,
+  ) {
+    const userId = req.user?.id;
+    return await this.serverService.update(id, updateServerDto, userId);
   }
 
+  // DELETE /servers/{id} - Delete server
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.serverService.remove(+id);
+  async remove(@Param('id') id: string, @Request() req) {
+    const userId = req.user?.id;
+    return await this.serverService.remove(id, userId);
+  }
+
+  // POST /servers/{id}/join - Join a server
+  @Post(':id/join')
+  async joinById(
+    @Param('id') id: string,
+    @Body() joinServerDto: JoinServerDto,
+    @Request() req,
+  ) {
+    const userId = req.user?.id;
+    return await this.serverService.join(joinServerDto.inviteCode, userId);
+  }
+
+  // DELETE /servers/{id}/leave - Leave a server
+  @Delete(':id/leave')
+  async leave(@Param('id') id: string, @Request() req) {
+    const userId = req.user?.id;
+    return await this.serverService.leave(id, userId);
+  }
+
+  // GET /servers/{id}/members - List server members
+  @Get(':id/members')
+  async getMembers(@Param('id') id: string, @Request() req) {
+    const userId = req.user?.id;
+    return await this.serverService.getMembers(id, userId);
+  }
+
+  // PUT /servers/{id}/members/:userId - Update member role
+  @Put(':id/members/:memberId')
+  async updateMemberRole(
+    @Param('id') id: string,
+    @Param('memberId') memberId: string, //pas sur qu'on puisse l'avoir en param, à voir avec le config du front pour modifier ça à body
+    @Body() updateMemberRoleDto: UpdateMemberRoleDto,
+    @Request() req,
+  ) {
+    const userId = req.user?.id;
+    return await this.serverService.updateMemberRole(
+      id,
+      memberId,
+      updateMemberRoleDto,
+      userId,
+    );
   }
 }
