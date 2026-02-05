@@ -10,18 +10,22 @@ import "./App.css";
 
 function App() {
   return (
-    <>
-      <SocketProvider>
-        <BrowserRouter>
-          <Routes>
-            {/* <Route path="/" element={<Home />} /> */}
-            <Route path="/" element={<Register />} />
-            <Route path="/chat" element={<ChatPage />} />
-          </Routes>
-        </BrowserRouter>
-      </SocketProvider>
-    </>
+    <BrowserRouter>
+      <Routes>
+        {/* Route normale */}
+        <Route path="/" element={<Register />} />
+
+        {/* Route enveloppée : Le Provider entoure seulement ChatPage */}
+        <Route
+          path="/chat"
+          element={
+            <SocketProvider>
+              <ChatPage />
+            </SocketProvider>
+          }
+        />
+      </Routes>
+    </BrowserRouter>
   );
 }
-
 export default App;
