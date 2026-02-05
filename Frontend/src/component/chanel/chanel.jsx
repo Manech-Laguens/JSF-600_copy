@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef } from "react";
-import { useSocket } from "../../context/socketContext";
+import { useSocket, idChannel } from "../../context/socketContext";
 import "./chanel.css";
 import axios from "axios";
 import { useChrono } from "../../hooks/chronoHook";
+import { fetcher } from "../../lib/axios";
 
 export default function ChatPage() {
   const typingTimeoutRef = useRef(null);
@@ -36,7 +37,7 @@ export default function ChatPage() {
 
     try {
       // envoie du message utilisateur vers le serveur
-      await axios.post("http://localhost:3000/chat/userSend", data);
+      await fetcher("/chat/userSend", { data, method: "POST" });
 
       // on efface la barre de saisi pour le message
       setMessagesUser("");

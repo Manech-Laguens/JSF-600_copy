@@ -11,7 +11,9 @@ export const SocketProvider = ({ children }) => {
   const [isConnected, setIsConnected] = useState(false);
   const [isInChannel, setIsInChannel] = useState(false);
   const [isTyping, setIstyping] = useState(false);
-  const [isStatus, setIsStatus] = useState(false);
+  const [isStatus, setIsStatus] = useState("En ligne");
+  const [idChannel, setIdChannel] = useState("");
+  const [idServer, setIdServer] = useState("");
 
   useEffect(() => {
     const newSocket = io("http://localhost:3000", {
@@ -19,7 +21,7 @@ export const SocketProvider = ({ children }) => {
     });
 
     newSocket.on("connect", () => {
-      console.log("Connecté au serveur en websocket 1er");
+      console.log("Connecté au serveur en websocket depuis context");
       setIsConnected(true);
     });
 
@@ -35,6 +37,27 @@ export const SocketProvider = ({ children }) => {
     return () => newSocket.close();
   }, []);
 
+  // Useffect spécial pour le statut de l utilisateur
+
+  useEffect(() => {
+    // check qu'on est connecté avant
+    if (socket && isConnected) {
+      console.log("Status de l utilisateur envoyé au serveur :", isStatus);
+
+      socket.emit("update_user_status", {
+        status: isStatus,
+      });
+
+      socket.emit("idChannelUser", {
+        idChannel: idChannel,
+      });
+
+      socket.emit("idServerUser", {
+        idServer: idServer,
+      });
+    }
+  }, [isStatus, socket, isConnected, idChannel, idServer]);
+
   // ici on communique à l'enfant dans le contest les infos du websocket context
   return (
     <SocketContext.Provider
@@ -47,6 +70,10 @@ export const SocketProvider = ({ children }) => {
         setIstyping,
         isStatus,
         setIsStatus,
+        idChannel,
+        setIdChannel,
+        idServer,
+        setIdServer,
       }}
     >
       {children}
