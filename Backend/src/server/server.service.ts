@@ -35,7 +35,6 @@ export class ServerService {
   // Vérifie si un utilisateur est membre d'un serveur
   private isMember(server: ServerDocument, userId: string): boolean {
     // La méthode some() des instances Array retourne true si elle trouve un élément dans le tableau qui satisfait la fonction de test fournie.
-    server.members.some((member) => console.log(member));
     const user = server.members.some(
       (member) => member.userId.toString() === userId,
     );
@@ -125,11 +124,7 @@ export class ServerService {
       throw new BadRequestException('ID de serveur invalide');
     }
 
-    //!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-    const server = await this.serverModel
-      .findById(serverId)
-      .populate('ownerId', 'username name email')
-      .populate('members.userId', 'username name status');
+    const server = await this.serverModel.findById(serverId);
 
     if (!server) {
       throw new NotFoundException('Serveur non trouvé');
@@ -223,12 +218,10 @@ export class ServerService {
       throw new NotFoundException("Code d'invitation invalide");
     }
 
-    // Vérifier si l'utilisateur est déjà membre
     if (this.isMember(server, userId)) {
       throw new ConflictException('Vous êtes déjà membre de ce serveur');
     }
 
-    // 1. Ajouter dans Server.members
     server.members.push({
       userId: new Types.ObjectId(userId),
       role: UserRole.MEMBER,
@@ -236,7 +229,6 @@ export class ServerService {
     });
     await server.save();
 
-    // 2. ← NOUVEAU : Ajouter dans User.serverIds
     await this.userModel.findByIdAndUpdate(userId, {
       $addToSet: { serverIds: server._id },
     });

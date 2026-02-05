@@ -30,6 +30,7 @@ export class ServerController {
   async create(@Body() createServerDto: CreateServerDto, @Request() req) {
     // req.user?.userId = Si req.user est undefined/null → retourne undefined (pas d'erreur)
     // req.user.userId = Si req.user est undefined/null → ERREUR : "Cannot read property 'userId' of undefined"
+    //.toString() parce que les verif sont en string
     const userId = req.user?.userId.toString();
     return await this.serverService.create(createServerDto, userId);
   }
@@ -44,7 +45,7 @@ export class ServerController {
   // GET /servers/:id - Obtenir les détails d'un serveur
   @Get(':id')
   async findOne(@Param('id') id: string, @Request() req) {
-    const userId = req.user?.userId;
+    const userId = req.user?.userId.toString();
     return await this.serverService.findOne(id, userId);
   }
 
@@ -55,14 +56,14 @@ export class ServerController {
     @Body() updateServerDto: UpdateServerDto,
     @Request() req,
   ) {
-    const userId = req.user?.userId;
+    const userId = req.user?.userId.toString();
     return await this.serverService.update(id, updateServerDto, userId);
   }
 
   // DELETE /servers/{id} - Delete server
   @Delete(':id')
   async remove(@Param('id') id: string, @Request() req) {
-    const userId = req.user?.userId;
+    const userId = req.user?.userId.toString();
     return await this.serverService.remove(id, userId);
   }
 
@@ -73,21 +74,21 @@ export class ServerController {
     @Body() joinServerDto: JoinServerDto,
     @Request() req,
   ) {
-    const userId = req.user?.userId;
+    const userId = req.user?.userId.toString();
     return await this.serverService.join(joinServerDto.inviteCode, userId);
   }
 
   // DELETE /servers/{id}/leave - Leave a server
   @Delete(':id/leave')
   async leave(@Param('id') id: string, @Request() req) {
-    const userId = req.user?.userId;
+    const userId = req.user?.userId.toString();
     return await this.serverService.leave(id, userId);
   }
 
   // GET /servers/{id}/members - List server members
   @Get(':id/members')
   async getMembers(@Param('id') id: string, @Request() req) {
-    const userId = req.user?.userId;
+    const userId = req.user?.userId.toString();
     return await this.serverService.getMembers(id, userId);
   }
 
@@ -99,7 +100,7 @@ export class ServerController {
     @Body() updateMemberRoleDto: UpdateMemberRoleDto,
     @Request() req,
   ) {
-    const userId = req.user?.userId;
+    const userId = req.user?.userId.toString();
     return await this.serverService.updateMemberRole(
       id,
       memberId,
