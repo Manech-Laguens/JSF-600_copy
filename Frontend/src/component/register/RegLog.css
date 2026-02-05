@@ -72,9 +72,8 @@ body {
   padding: 12px 14px;
   font-size: 14px;
   border-radius: 6px;
-  color: #000;
+  color: #000000;
   background-color: rgb(218, 218, 218);
-  transition: all 0.2s;
 }
 
 .input::placeholder {

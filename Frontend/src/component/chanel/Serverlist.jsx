@@ -13,37 +13,40 @@ export default function ServerList({
   onServerChange,
 }) {
   // const Usestate pour l'info creation
-  const [nameServer, setNameSever] = useState("");
-  const [descriptionServer, setDescritptionServer] = useState("");
   const { idChannel, setIdChannel } = useSocket();
   const [popupIsOpen, setPopupIsOpen] = useState(false);
   const [createPopupOpen, setCreatePopupOpen] = useState(false);
   const [joinServerCode, setJoinServerCode] = useState("");
-  const [serverName, setServerName] = useState("");
   const [serverDescription, setServerDescription] = useState("");
+  const [serverName, setServerName] = useState("");
 
-  async function handleAddServer(e) {
+  async function handleCreateServer(e) {
     e.preventDefault();
-    const data = {
-      nameServer: nameServer,
-      description: descriptionServer,
-    };
-    await fetcher({ url: "/servers", method: "POST", data });
-  }
-
-  function handleCreateServer() {
     if (!serverName.trim() || !serverDescription.trim()) return;
+
+    const data = {
+      nameServer: serverName,
+      description: serverDescription,
+    };
+
     console.log("Nom: ", serverName, "Description: ");
     console.log("Description: ", serverDescription);
+
+    await fetcher({ url: "/servers", method: "POST", data });
+
     handleCreatePopupChange(false);
+  }
 
+  async function handleJoinServer(e) {
+    e.preventDefault();
+    if (!joinServerCode.trim()) return;
     const data = {
-      serverName: nameServer,
-      serverDescription: descriptionServer,
+      inviteCode: joinServerCode,
     };
-    fetcher({ url: "/servers", method: "POST", data });
 
-    // logique de creation ici pour après
+    await fetcher({ url: "/servers/join", method: "POST", data });
+
+    handlePopUpChange(false);
   }
 
   function handleCreatePopupChange(isOpen) {
@@ -59,12 +62,6 @@ export default function ServerList({
     if (!isOpen) {
       setJoinServerCode("");
     }
-  }
-
-  function handleJoinServer() {
-    if (!joinServerCode.trim()) return;
-    console.log("Code: ", joinServerCode);
-    handlePopUpChange(false);
   }
 
   return (
@@ -131,20 +128,17 @@ export default function ServerList({
         onClose={() => handlePopUpChange(false)}
         title="Rejoindre un serveur"
       >
-        <input
-          type="text"
-          value={joinServerCode}
-          placeholder="Code du serveur"
-          onChange={(e) => setJoinServerCode(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && handleJoinServer()}
-          autoFocus
-        />
-        <form
-          type="form"
-          onClick={handleJoinServer}
-          disabled={!joinServerCode.trim()}
-        >
-          Rejoindre
+        <form onSubmit={handleJoinServer}>
+          <input
+            type="text"
+            value={joinServerCode}
+            placeholder="Code du serveur"
+            onChange={(e) => setJoinServerCode(e.target.value)}
+            autoFocus
+          />
+          <button type="submit" disabled={!joinServerCode.trim()}>
+            Rejoindre
+          </button>
         </form>
       </Popup>
 
@@ -154,25 +148,26 @@ export default function ServerList({
         onClose={() => handleCreatePopupChange(false)}
         title="Créer un serveur"
       >
-        <input
-          type="text"
-          value={serverName}
-          placeholder="Nome du serveur"
-          onChange={(e) => setServerName(e.target.value)}
-          autoFocus // permet de remplir directement sans avoir a cliquer dessus
-        />
-        <textarea
-          value={serverDescription}
-          placeholder="Description du serveur"
-          onChange={(e) => setServerDescription(e.target.value)}
-          rows={4}
-        />
-        <form
-          type="form"
-          onSubmit={handleCreateServer}
-          disabled={!serverName.trim() || !serverDescription.trim()}
-        >
-          Créer
+        <form onSubmit={handleCreateServer}>
+          <input
+            type="text"
+            value={serverName}
+            placeholder="Nome du serveur"
+            onChange={(e) => setServerName(e.target.value)}
+            autoFocus // permet de remplir directement sans avoir a cliquer dessus
+          />
+          <textarea
+            value={serverDescription}
+            placeholder="Description du serveur"
+            onChange={(e) => setServerDescription(e.target.value)}
+            rows={4}
+          />
+          <button
+            type="submit"
+            disabled={!serverName.trim() || !serverDescription.trim()}
+          >
+            Créer
+          </button>
         </form>
       </Popup>
     </div>

@@ -42,20 +42,20 @@
   width: 100%;
 }
 
-.popup form {
+.popup button {
   background-color: #5865f2;
-  color: rgb(0, 0, 0);
+  color: white;
   border: none;
   border-radius: 4px;
   padding: 10px 20px;
   width: 100%;
 }
 
-.popup form:hover {
+.popup button:hover {
   background-color: #4752c4;
 }
 
-.popup form:disabled {
-  background-color: #4e5058;
+.popup button:disabled {
+  background-color: #4752c4;
   opacity: 0.5;
 }
