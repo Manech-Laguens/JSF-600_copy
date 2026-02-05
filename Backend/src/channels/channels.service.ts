@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { CreateChannelDto } from './dto/create-channel.dto';
+import { CreateChannelDto } from './dto/channel.dto';
 import { UpdateChannelDto } from './dto/update-channel.dto';
 import * as path from 'path';
 import * as fs from 'fs';

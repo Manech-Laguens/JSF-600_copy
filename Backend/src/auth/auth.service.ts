@@ -77,14 +77,16 @@ export class AuthService {
       throw new UnauthorizedException('Mot de passe incorrect');
     }
 
-    // rend l'utilisateur online directement mais à voir si on met en place le changement manuel des status
+    // rend l'utilisateur online directement mais à voir si on met en place le changement manuel des status qui ecrase tout changement une fois changé manuellement
     user.status = 'online';
     await user.save();
+    console.log(user._id, '(auth.service)');
 
     const token = this.jwtService.sign({
-      userId: user._id,
+      userId: user._id.toString(),
       email: user.email,
     });
+    console.log(token, '(auth.service)');
     return token;
   }
 

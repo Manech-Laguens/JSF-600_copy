@@ -35,7 +35,10 @@ export class ServerService {
   // Vérifie si un utilisateur est membre d'un serveur
   private isMember(server: ServerDocument, userId: string): boolean {
     // La méthode some() des instances Array retourne true si elle trouve un élément dans le tableau qui satisfait la fonction de test fournie.
-    return server.members.some((member) => member.userId.toString() === userId);
+    const user = server.members.some(
+      (member) => member.userId.toString() === userId,
+    );
+    return user;
   }
 
   // Vérifie si l'utilisateur a la permission
@@ -44,12 +47,16 @@ export class ServerService {
       return UserRole.OWNER;
     }
     const member = server.members.find((m) => m.userId.toString() === userId);
+    // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+    console.log(member, '<- member (server.service)');
     return member ? member.role : null;
+    //return condition ? valeur_si_vrai : valeur_si_faux; (if else one liner)
   }
 
   private hasAdminPermission(server: ServerDocument, userId: string): boolean {
     const role = this.getMemberRole(server, userId);
-    return role !== UserRole.MEMBER;
+    console.log(role, "-> role de l'utilisateur(server.service)");
+    return role === UserRole.OWNER || role === UserRole.ADMIN;
   }
 
   // LES REQUETTES
@@ -63,11 +70,11 @@ export class ServerService {
     const newServer = new this.serverModel({
       name: createServerDto.nameServer,
       description: createServerDto.description,
-      ownerId: new Types.ObjectId(userId),
+      ownerId: userId,
       inviteCode,
       members: [
         {
-          userId: new Types.ObjectId(userId),
+          userId: userId,
           role: UserRole.OWNER,
           joinedAt: new Date(),
         },
@@ -117,10 +124,7 @@ export class ServerService {
       throw new BadRequestException('ID de serveur invalide');
     }
 
-    const server = await this.serverModel
-      .findById(serverId)
-      .populate('ownerId', 'username name email')
-      .populate('members.userId', 'username name status');
+    const server = await this.serverModel.findById(serverId);
 
     if (!server) {
       throw new NotFoundException('Serveur non trouvé');
@@ -214,12 +218,10 @@ export class ServerService {
       throw new NotFoundException("Code d'invitation invalide");
     }
 
-    // Vérifier si l'utilisateur est déjà membre
     if (this.isMember(server, userId)) {
       throw new ConflictException('Vous êtes déjà membre de ce serveur');
     }
 
-    // 1. Ajouter dans Server.members
     server.members.push({
       userId: new Types.ObjectId(userId),
       role: UserRole.MEMBER,
@@ -227,7 +229,6 @@ export class ServerService {
     });
     await server.save();
 
-    // 2. ← NOUVEAU : Ajouter dans User.serverIds
     await this.userModel.findByIdAndUpdate(userId, {
       $addToSet: { serverIds: server._id },
     });
