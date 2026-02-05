@@ -16,6 +16,11 @@ export default function ServerList({
   const [nameServer, setNameSever] = useState("");
   const [descriptionServer, setDescritptionServer] = useState("");
   const { idChannel, setIdChannel } = useSocket();
+  const [popupIsOpen, setPopupIsOpen] = useState(false);
+  const [createPopupOpen, setCreatePopupOpen] = useState(false);
+  const [joinServerCode, setJoinServerCode] = useState("");
+  const [serverName, setServerName] = useState("");
+  const [serverDescription, setServerDescription] = useState("");
 
   async function handleAddServer(e) {
     e.preventDefault();
@@ -25,11 +30,21 @@ export default function ServerList({
     };
     await fetcher({ url: "/servers", method: "POST", data });
   }
-  const [popupIsOpen, setPopupIsOpen] = useState(false);
-  const [createPopupOpen, setCreatePopupOpen] = useState(false);
-  const [joinServerCode, setJoinServerCode] = useState("");
-  const [serverName, setServerName] = useState("");
-  const [serverDescription, setServerDescription] = useState("");
+
+  function handleCreateServer() {
+    if (!serverName.trim() || !serverDescription.trim()) return;
+    console.log("Nom: ", serverName, "Description: ");
+    console.log("Description: ", serverDescription);
+    handleCreatePopupChange(false);
+
+    const data = {
+      serverName: nameServer,
+      serverDescription: descriptionServer,
+    };
+    fetcher({ url: "/servers", method: "POST", data });
+
+    // logique de creation ici pour après
+  }
 
   function handleCreatePopupChange(isOpen) {
     setCreatePopupOpen(isOpen);
@@ -37,14 +52,6 @@ export default function ServerList({
       setServerName("");
       setServerDescription("");
     }
-  }
-
-  function handleCreateServer() {
-    if (!serverName.trim() || !serverDescription.trim()) return;
-    console.log("Nom: ", serverName);
-    console.log("Description: ", serverDescription);
-    handleCreatePopupChange(false);
-    // logique de creation ici pour après
   }
 
   function handlePopUpChange(isOpen) {
@@ -90,7 +97,7 @@ export default function ServerList({
         </div>
       ))}
 
-      {/* Bouton creer serveur */}
+      {/* creer serveur */}
       <div
         className="server-item-wrapper"
         onClick={() => !createPopupOpen && handleCreatePopupChange(true)}
@@ -104,7 +111,7 @@ export default function ServerList({
         </div>
       </div>
 
-      {/* Bouton rejoindre un serveur */}
+      {/* rejoindre un serveur */}
       <div
         className="server-item-wrapper"
         onClick={() => !popupIsOpen && handlePopUpChange(true)}
@@ -132,13 +139,13 @@ export default function ServerList({
           onKeyDown={(e) => e.key === "Enter" && handleJoinServer()}
           autoFocus
         />
-        <button
-          type="button"
+        <form
+          type="form"
           onClick={handleJoinServer}
           disabled={!joinServerCode.trim()}
         >
           Rejoindre
-        </button>
+        </form>
       </Popup>
 
       {/* Popup Creer serveur */}
@@ -158,20 +165,15 @@ export default function ServerList({
           value={serverDescription}
           placeholder="Description du serveur"
           onChange={(e) => setServerDescription(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              handleCreateServer();
-            }
-          }}
           rows={4}
         />
-        <button
-          type="button"
-          onClick={handleCreateServer}
+        <form
+          type="form"
+          onSubmit={handleCreateServer}
           disabled={!serverName.trim() || !serverDescription.trim()}
         >
           Créer
-        </button>
+        </form>
       </Popup>
     </div>
   );
