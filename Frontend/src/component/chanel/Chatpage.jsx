@@ -4,6 +4,8 @@ import ChannelList from "./Channellist";
 import ChatArea from "./Chatarea";
 import MemberList from "./Messagelist";
 import "./ChatPage.css";
+import { Socket } from "socket.io-client";
+import { useSocket } from "../../context/socketContext";
 
 //  demo pour l'exemple
 const MOCK_SERVERS = [
@@ -30,20 +32,24 @@ const MOCK_CHANNELS = {
 };
 
 const MOCK_USERS = [
-  { id: 1, username: "Alice", avatar: "👩", status: "online" },
-  { id: 2, username: "Bob", avatar: "👨", status: "online" },
-  { id: 3, username: "Charlie", avatar: "🧑", status: "idle" },
-  { id: 4, username: "David", avatar: "👤", status: "dnd" },
-  { id: 5, username: "Emma", avatar: "👧", status: "offline" },
+  { id: 1, username: "Alice", avatar: "", status: "online" },
+  { id: 2, username: "Bob", avatar: "", status: "online" },
+  { id: 3, username: "Charlie", avatar: "", status: "idle" },
+  { id: 4, username: "David", avatar: "", status: "dnd" },
+  { id: 5, username: "Emma", avatar: "", status: "offline" },
 ];
 
 export default function ChatPage() {
   const [selectedServer, setSelectedServer] = useState(1);
   const [selectedChannel, setSelectedChannel] = useState(1);
+  // a supprimer un fois la connexion faite
   const [servers, setServers] = useState(MOCK_SERVERS);
   const [channels, setChannels] = useState(MOCK_CHANNELS);
   const [users, setUsers] = useState(MOCK_USERS);
+  //"###############################################
+
   const [currentUserStatus, setCurrentUserStatus] = useState("online");
+  const { idChannel, setIdChannel, setIdServer } = useSocket();
 
   // Charger les channels quand le serveur change
   useEffect(() => {
@@ -57,10 +63,12 @@ export default function ChatPage() {
 
   const handleServerChange = (serverId) => {
     setSelectedServer(serverId);
+    setIdServer(serverId); // envoie pour le websocker l'info du sever dans lequle est le user
   };
 
   const handleChannelChange = (channelId) => {
     setSelectedChannel(channelId);
+    setIdChannel(channelId); // envoie pour le websocker de l info du channel dans lequel est le user
   };
 
   const handleStatusChange = (newStatus) => {

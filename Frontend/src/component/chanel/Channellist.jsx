@@ -21,7 +21,6 @@ export default function ChannelList({
 }) {
   const [showStatusMenu, setShowStatusMenu] = useState(false);
   const statusMenuRef = useRef(null);
-  const { socket, isTyping, setIstyping, setIsStatus } = useSocket();
 
   // Fermer le menu de statut en cliquant à l'extérieur
   useEffect(() => {

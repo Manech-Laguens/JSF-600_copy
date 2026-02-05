@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { useSocket } from "../../context/socketContext";
+import { useSocket, idChannel } from "../../context/socketContext";
 import "./chanel.css";
 import axios from "axios";
 import { useChrono } from "../../hooks/chronoHook";

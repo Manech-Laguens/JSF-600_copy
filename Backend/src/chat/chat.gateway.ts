@@ -49,4 +49,40 @@ export class ChatGateway {
       `Statut mis à jour pour ${client.id} : ${data.status} dans chat.gateways`,
     );
   }
+
+  @SubscribeMessage('idServerUser')
+  handleServerUpdate(
+    @MessageBody() data: { idServer: string },
+    @ConnectedSocket() client: Socket,
+  ) {
+    const status = {
+      SocketID: client.id,
+      idServer: data.idServer,
+    };
+
+    // envoie a tous les client que user X est sur le server X
+    client.broadcast.emit('idServerlUser', status);
+
+    console.log(
+      `Le ${client.id} : est connecté sur le Serveur ${data.idServer} dans chat.gateways`,
+    );
+  }
+
+  @SubscribeMessage('idChannelUser')
+  handleChannelUpdate(
+    @MessageBody() data: { idChannel: string },
+    @ConnectedSocket() client: Socket,
+  ) {
+    const status = {
+      socketId: client.id,
+      status: data.idChannel,
+    };
+
+    // envoie a tous les client que user X est sur le channel X
+    client.broadcast.emit('idChannelUser', status);
+
+    console.log(
+      `Le ${client.id} : est connecté sur le channel ${data.idChannel} dans chat.gateways`,
+    );
+  }
 }
