@@ -28,15 +28,8 @@ export class ServerChannelsController {
     @Body() data: ChannelDto,
   ) {
     console.log(
-      `Post sur l IDserveur  : ${data.idUrl} avec un nom de channel : ${data.nameChannel}`,
+      `Post sur l IDserveur  : ${idServerUrl} avec un nom de channel : ${data.nameChannel}`,
     );
-
-    // code pour creer en bdd un serveur avec le user en propriétaire
-
-    // petit secu de parano. on interdit l'acces si l'id serveur cliqué et pas identique au id serveur utilisateur
-    // if (String (idServerUrl) !== String (data.idServer)) {
-    //   throw new BadRequestException("Tentative de corruption de serveur");
-    // }
 
     return 'Ok';
   }
