@@ -4,7 +4,7 @@ import * as path from 'path';
 import * as fs from 'fs';
 import { InjectModel } from '@nestjs/mongoose';
 import { ChannelDocument, Channel } from './channels.schema';
-import { ServerDocument, Server } from 'src/server/server.schema';
+import { ServerDocument, Server, UserRole } from 'src/server/server.schema';
 import { Model } from 'mongoose';
 
 @Injectable()
@@ -49,6 +49,28 @@ export class ChannelsService {
   }
 
   //################# Vérifications des membres + leurs droits #################
+
+  // L'utilisateur est membre ?
+  private isMember(server: ServerDocument, userId: string): boolean {
+    return server.members.some((member) => member.userId.toString() === userId);
+  }
+
+  // Son role ?
+  private getMemberRole(server: ServerDocument, userId: string) {
+    if (server.ownerId.toString() === userId) {
+      return UserRole.OWNER;
+    }
+    const member = server.members.find((m) => m.userId.toString() === userId); // find retourne directement l'objet du coup il faut convertir
+    return member ? member.role : null;
+    // on doit mettre : null parce que UserRole ne peut pas etre null et on peut ne pas etre membre
+    // le sytaxe est une if/else oneliner
+  }
+
+  // Il a les permissions d'admin ? (owner ou admin)
+  private hasAdminPermission(server: ServerDocument, userId: string): boolean {
+    const role = this.getMemberRole(server, userId);
+    return role === UserRole.OWNER || role === UserRole.ADMIN;
+  }
 
   //################# Les Requettes #################
 
