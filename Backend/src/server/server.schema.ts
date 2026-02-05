@@ -50,7 +50,8 @@ export class Server {
 
 export const ServerSchema = SchemaFactory.createForClass(Server);
 
-// Index pour optimiser les recherches
-ServerSchema.index({ ownerId: 1 });
-ServerSchema.index({ inviteCode: 1 });
-ServerSchema.index({ 'members.userId': 1 });
+//// Index pour optimiser les recherches
+//ServerSchema.index({ ownerId: 1 });
+//ServerSchema.index({ inviteCode: 1 });
+//ServerSchema.index({ 'members.userId': 1 });
+//// CRÉE UN BUG

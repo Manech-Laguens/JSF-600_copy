@@ -7,11 +7,14 @@ import {
   Param,
   Delete,
   Res,
+  Request,
+  UseGuards,
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { RegisterAuthDto } from './dto/register-auth.dto';
 import { LoginAuthDto } from './dto/login-auth.dto';
 import type { Response } from 'express';
+import { JwtAuthGuard } from './jwt-auth.guard';
 
 @Controller('auth')
 export class AuthController {
@@ -74,11 +77,13 @@ export class AuthController {
 }
 
 @Controller()
+@UseGuards(JwtAuthGuard)
 export class getController {
   constructor(private readonly authService: AuthService) {}
 
   @Get('me')
-  async getMe(@Param('id') id: string) {
-    return this.authService.getMe(id);
+  async getMe(@Request() req) {
+    const userId = req.user?.userId;
+    return this.authService.getMe(userId);
   }
 }
