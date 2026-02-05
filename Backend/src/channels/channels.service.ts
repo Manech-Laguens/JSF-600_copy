@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { CreateChannelDto } from './dto/channel.dto';
-import { UpdateChannelDto } from './dto/update-channel.dto';
+import { ChannelDto } from './dto/channel.dto';
 import * as path from 'path';
 import * as fs from 'fs';
 
@@ -49,7 +48,7 @@ export class ChannelsService {
     return `Retour des channel par les id pour le serveur ${serverId}`;
   }
 
-  create(createChannelDto: CreateChannelDto) {
+  create(channelDto: ChannelDto) {
     return 'This action adds a new channel';
   }
 
@@ -61,7 +60,7 @@ export class ChannelsService {
     return `This action returns a #${id} channel`;
   }
 
-  update(id: number, updateChannelDto: UpdateChannelDto) {
+  update(id: number, channelDto: ChannelDto) {
     return `This action updates a #${id} channel`;
   }
 
