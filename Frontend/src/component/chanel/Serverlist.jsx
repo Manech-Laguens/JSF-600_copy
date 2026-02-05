@@ -3,19 +3,24 @@ import "./ServerList.css";
 import { useChrono } from "../../hooks/chronoHook";
 import { fetcher } from "../../lib/axios";
 import { useState, useRef, useEffect } from "react";
+import { Socket } from "socket.io-client";
+import { useSocket } from "../../context/socketContext";
 
 export default function ServerList({
   servers,
   selectedServer,
   onServerChange,
 }) {
-  // const [nameServer, setNameSever] = useState("");
+  // const Usestate pour l'info creation
+  const [nameServer, setNameSever] = useState("");
+  const [descriptionServer, setDescritptionServer] = useState("");
+  const { idChannel, setIdChannel } = useSocket();
 
   async function handleAddServer(e) {
     e.preventDefault();
     const data = {
-      nameServer: "test",
-      description: "ONlyFAN",
+      nameServer: nameServer,
+      description: descriptionServer,
     };
     await fetcher({ url: "/servers", method: "POST", data });
   }
@@ -57,7 +62,7 @@ export default function ServerList({
             className={`server-item ${selectedServer === server.id ? "active" : ""}`}
             onClick={() => onServerChange(server.id)}
           >
-            {server.icon}
+            {/* {server.icon} */}
           </div>
 
           <div

@@ -11,6 +11,7 @@ import { Server, Socket } from 'socket.io';
 @WebSocketGateway({
   cors: {
     origin: 'http://localhost:5173',
+    // withCredentials: true
   },
 })
 export class ChatGateway {
@@ -47,6 +48,56 @@ export class ChatGateway {
 
     console.log(
       `Statut mis à jour pour ${client.id} : ${data.status} dans chat.gateways`,
+    );
+  }
+
+  @SubscribeMessage('idServerUser')
+  handleServerUpdate(
+    @MessageBody() data: { idServer: string },
+    @ConnectedSocket() client: Socket,
+  ) {
+    const roomId = data.idServer;
+
+    const status = {
+      SocketID: client.id,
+      idServer: data.idServer,
+    };
+
+    // envoie a tous les client que user X est sur le server X
+    client.broadcast.emit('idServerlUser', status);
+
+    console.log(
+      `Le ${client.id} : est connecté sur le Serveur ${data.idServer} dans chat.gateways`,
+    );
+  }
+
+  @SubscribeMessage('idChannelUser')
+  handleChannelUpdate(
+    @MessageBody() data: { idChannel: string },
+    @ConnectedSocket() client: Socket,
+  ) {
+    // on vire le user de tous les room sauf la sienne
+    const currentRooms = Array.from(client.rooms);
+    currentRooms.forEach((room) => {
+      if (room !== client.id) client.leave(room);
+    });
+
+    // on fait rejoidnre le  user dans le idchannel selectionnel
+    client.join(data.idChannel);
+
+    const status = {
+      socketId: client.id,
+      status: data.idChannel,
+    };
+
+    // envoie a tous les cliens de la room que user X est sur le channel X
+
+    // client.broadcast.emit('idChannelUser', status);
+
+    client.to(data.idChannel).emit('idChannelUser', status);
+
+    console.log(
+      `Le ${client.id} : est connecté sur le channel/room ${data.idChannel} [chat.gateways]`,
     );
   }
 }

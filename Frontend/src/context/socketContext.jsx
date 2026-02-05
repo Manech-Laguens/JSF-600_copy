@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { io } from "socket.io-client";
-import { fetcher } from "../lib/axios";
+
 // context pour la gestion des divers websocket avec la connexion, deconnexion,le channel connecté, le status,
 // le is tapping , ect...
 
@@ -12,6 +12,8 @@ export const SocketProvider = ({ children }) => {
   const [isInChannel, setIsInChannel] = useState(false);
   const [isTyping, setIstyping] = useState(false);
   const [isStatus, setIsStatus] = useState("En ligne");
+  const [idChannel, setIdChannel] = useState("");
+  const [idServer, setIdServer] = useState("");
 
   useEffect(() => {
     const newSocket = io("http://localhost:3000", {
@@ -45,8 +47,16 @@ export const SocketProvider = ({ children }) => {
       socket.emit("update_user_status", {
         status: isStatus,
       });
+
+      socket.emit("idChannelUser", {
+        idChannel: idChannel,
+      });
+
+      socket.emit("idServerUser", {
+        idServer: idServer,
+      });
     }
-  }, [isStatus, socket, isConnected]);
+  }, [isStatus, socket, isConnected, idChannel, idServer]);
 
   // ici on communique à l'enfant dans le contest les infos du websocket context
   return (
@@ -60,6 +70,10 @@ export const SocketProvider = ({ children }) => {
         setIstyping,
         isStatus,
         setIsStatus,
+        idChannel,
+        setIdChannel,
+        idServer,
+        setIdServer,
       }}
     >
       {children}
