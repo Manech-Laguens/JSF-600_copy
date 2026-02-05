@@ -63,7 +63,7 @@ export default function ChatPage() {
 
   const handleServerChange = (serverId) => {
     setSelectedServer(serverId);
-    setIdServer(serverId); // envoie pour le websocker l'info du sever dans lequle est le user
+    setIdServer(serverId); // envoie pour le websocker l'info du sever dans lequele est le user
   };
 
   const handleChannelChange = (channelId) => {

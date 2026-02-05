@@ -10,7 +10,7 @@ import {
 import "./ChannelList.css";
 import { useSocket } from "../../context/socketContext";
 
-// infos remonté
+// infos remonté chat.jsx
 export default function ChannelList({
   serverName,
   channels,

@@ -11,6 +11,7 @@ import { Server, Socket } from 'socket.io';
 @WebSocketGateway({
   cors: {
     origin: 'http://localhost:5173',
+    // withCredentials: true
   },
 })
 export class ChatGateway {
@@ -55,6 +56,8 @@ export class ChatGateway {
     @MessageBody() data: { idServer: string },
     @ConnectedSocket() client: Socket,
   ) {
+    const roomId = data.idServer;
+
     const status = {
       SocketID: client.id,
       idServer: data.idServer,
@@ -73,6 +76,15 @@ export class ChatGateway {
     @MessageBody() data: { idChannel: string },
     @ConnectedSocket() client: Socket,
   ) {
+    const UnderRoom = data.idChannel;
+
+    const currentRooms = Array.from(client.rooms);
+    currentRooms.forEach((room) => {
+      if (room !== client.id) client.leave(room);
+    });
+
+    client.join(data.idChannel);
+
     const status = {
       socketId: client.id,
       status: data.idChannel,
@@ -82,7 +94,7 @@ export class ChatGateway {
     client.broadcast.emit('idChannelUser', status);
 
     console.log(
-      `Le ${client.id} : est connecté sur le channel ${data.idChannel} dans chat.gateways`,
+      `Le ${client.id} : est connecté sur le channel/room ${data.idChannel} dans chat.gateways`,
     );
   }
 }
