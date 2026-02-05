@@ -2,6 +2,7 @@ import { Hash, Plus, ArrowBigRightDash } from "lucide-react";
 import "./ServerList.css";
 import { useChrono } from "../../hooks/chronoHook";
 import { useState, useRef, useEffect } from "react";
+import Popup from "./Popup";
 
 export default function ServerList({
   servers,
@@ -9,24 +10,39 @@ export default function ServerList({
   onServerChange,
 }) {
   const [popupIsOpen, setPopupIsOpen] = useState(false);
-  const [joinServerCode, setServerCode] = useState("");
-  const popupRef = useRef(null);
+  const [createPopupOpen, setCreatePopupOpen] = useState(false);
+  const [joinServerCode, setJoinServerCode] = useState("");
+  const [serverName, setServerName] = useState("");
+  const [serverDescription, setServerDescription] = useState("");
 
-  function handleJoinServer() {
-    console.log("Code:", joinServerCode);
-    setPopupIsOpen(false);
+  function handleCreatePopupChange(isOpen) {
+    setCreatePopupOpen(isOpen);
+    if (!isOpen) {
+      setServerName("");
+      setServerDescription("");
+    }
   }
 
-  useEffect(() => {
-    function handleClickOutside(e) {
-      if (popupRef.current && !popupRef.current.contains(e.target)) {
-        setPopupIsOpen(false);
-      }
-    }
+  function handleCreateServer() {
+    if (!serverName.trim() || !serverDescription.trim()) return;
+    console.log("Nom: ", serverName);
+    console.log("Description: ", serverDescription);
+    handleCreatePopupChange(false);
+    // logique de creation ici pour après
+  }
 
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+  function handlePopUpChange(isOpen) {
+    setPopupIsOpen(isOpen);
+    if (!isOpen) {
+      setJoinServerCode("");
+    }
+  }
+
+  function handleJoinServer() {
+    if (!joinServerCode.trim()) return;
+    console.log("Code: ", joinServerCode);
+    handlePopUpChange(false);
+  }
 
   return (
     <div className="server-list">
@@ -58,9 +74,15 @@ export default function ServerList({
         </div>
       ))}
 
-      {/* Bouton Ajouter serveur */}
-      <div className="server-item-wrapper">
-        <div className="server-item server-add">
+      {/* Bouton creer serveur */}
+      <div
+        className="server-item-wrapper"
+        onClick={() => !createPopupOpen && handleCreatePopupChange(true)}
+        style={{ pointerEvents: createPopupOpen ? "none" : "auto" }}
+      >
+        <div
+          className={`server-item server-add ${createPopupOpen ? "disabled" : ""}`}
+        >
           <Plus size={24} strokeWidth={2.5} />
           <div className="server-tooltip">Créer un serveur</div>
         </div>
@@ -69,7 +91,7 @@ export default function ServerList({
       {/* Bouton rejoindre un serveur */}
       <div
         className="server-item-wrapper"
-        onClick={() => !popupIsOpen && setPopupIsOpen(true)}
+        onClick={() => !popupIsOpen && handlePopUpChange(true)}
         style={{ pointerEvents: popupIsOpen ? "none" : "auto" }}
       >
         <div
@@ -80,25 +102,61 @@ export default function ServerList({
         </div>
       </div>
 
-      {popupIsOpen && (
-        <>
-          <div
-            className="popup-overlay"
-            onClick={() => setPopupIsOpen(false)}
-          ></div>
-          <div className="PopUp" ref={popupRef}>
-            <input
-              type="text"
-              value={joinServerCode}
-              placeholder="Code du serveur"
-              onChange={(e) => setServerCode(e.target.value)}
-            />
-            <button type="button" onClick={handleJoinServer}>
-              Rejoindre
-            </button>
-          </div>
-        </>
-      )}
+      {/* Popup rejoindre serv */}
+      <Popup
+        isOpen={popupIsOpen}
+        onClose={() => handlePopUpChange(false)}
+        title="Rejoindre un serveur"
+      >
+        <input
+          type="text"
+          value={joinServerCode}
+          placeholder="Code du serveur"
+          onChange={(e) => setJoinServerCode(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && handleJoinServer()}
+          autoFocus
+        />
+        <button
+          type="button"
+          onClick={handleJoinServer}
+          disabled={!joinServerCode.trim()}
+        >
+          Rejoindre
+        </button>
+      </Popup>
+
+      {/* Popup Creer serveur */}
+      <Popup
+        isOpen={createPopupOpen}
+        onClose={() => handleCreatePopupChange(false)}
+        title="Créer un serveur"
+      >
+        <input
+          type="text"
+          value={serverName}
+          placeholder="Nome du serveur"
+          onChange={(e) => setServerName(e.target.value)}
+          autoFocus // permet de remplir directement sans avoir a cliquer dessus
+        />
+        <textarea
+          value={serverDescription}
+          placeholder="Description du serveur"
+          onChange={(e) => setServerDescription(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              handleCreateServer();
+            }
+          }}
+          rows={4}
+        />
+        <button
+          type="button"
+          onClick={handleCreateServer}
+          disabled={!serverName.trim() || !serverDescription.trim()}
+        >
+          Créer
+        </button>
+      </Popup>
     </div>
   );
 }
