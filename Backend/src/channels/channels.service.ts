@@ -2,9 +2,20 @@ import { Injectable } from '@nestjs/common';
 import { ChannelDto } from './dto/channel.dto';
 import * as path from 'path';
 import * as fs from 'fs';
+import { InjectModel } from '@nestjs/mongoose';
+import { ChannelDocument, Channel } from './channels.schema';
+import { ServerDocument, Server } from 'src/server/server.schema';
+import { Model } from 'mongoose';
 
 @Injectable()
 export class ChannelsService {
+  constructor(
+    @InjectModel(Channel.name) private channelModel: Model<ChannelDocument>,
+    @InjectModel(Server.name) private serverModel: Model<ServerDocument>,
+  ) {}
+
+  // !!!!!! À DEPLACER DANS LES MESSAGES PLUS TARD !!!!!!
+  //################# Banword #################
   //### Notre module de ban words partie chargement et mise en memoire du fichier
   // cette fonctionnalité recuperer un fichier de mot trés trés vilain, la met en memoire , et via le regex controle le text envoyé par l utilisateur.
   // on remplace le mots par des *** si match avec x * sur la longueur du mot
@@ -37,34 +48,33 @@ export class ChannelsService {
     return filterText;
   }
 
-  //################# Fin du Banword #################
+  //################# Vérifications des membres + leurs droits #################
 
-  // fonction de recher des channel par server via son ID
-  findAllChannelsByServer(serverId: number) {
-    console.log(`recherche de salon sur le serveur  ${serverId}`);
+  //################# Les Requettes #################
 
-    // faire le retour depuis la bbd avec la recherche par id
+  // .../servers/:serverId/channels
 
-    return `Retour des channel par les id pour le serveur ${serverId}`;
-  }
-
-  create(channelDto: ChannelDto) {
+  //Créer un channel dans un serveur
+  create(serverId: string, channelDto: ChannelDto, userId: string) {
     return 'This action adds a new channel';
   }
 
-  findAll() {
-    return `This action returns all channels`;
+  // Fonction de recher des channel par server via son ID
+  findAll(serverId: string) {
+    return `Retour des channel par les id pour le serveur ${serverId}`;
   }
 
-  findOne(id: number) {
+  // .../channels/{id}
+
+  findOne(id: string) {
     return `This action returns a #${id} channel`;
   }
 
-  update(id: number, channelDto: ChannelDto) {
+  update(id: string, channelDto: ChannelDto, userId: string) {
     return `This action updates a #${id} channel`;
   }
 
-  remove(id: number) {
+  remove(id: string) {
     return `This action removes a #${id} channel`;
   }
 }
