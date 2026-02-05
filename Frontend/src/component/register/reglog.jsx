@@ -23,12 +23,16 @@ export default function RegLog() {
 
           <div className="input-field">
             <label className="input-label">Email</label>
-            <input className="input" type="email" placeholder="Value" />
+            <input
+              className="input"
+              type="email"
+              placeholder="jean@gmail.com"
+            />
           </div>
 
           <div className="input-field">
             <label className="input-label">Mot de passe</label>
-            <input className="input" type="password" placeholder="Value" />
+            <input className="input" type="password" placeholder="jean1234" />
           </div>
 
           <div className="button">
@@ -42,12 +46,16 @@ export default function RegLog() {
         <form className="form-inscription">
           <div className="input-field">
             <label className="input-label">Email</label>
-            <input className="input" type="email" placeholder="Value" />
+            <input
+              className="input"
+              type="email"
+              placeholder="jean@gmail.com"
+            />
           </div>
 
           <div className="input-field">
             <label className="input-label">Mot de passe</label>
-            <input className="input" type="password" placeholder="Value" />
+            <input className="input" type="password" placeholder="jean1234" />
           </div>
 
           <div className="button">

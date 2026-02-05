@@ -12,14 +12,15 @@ export default function ServerList({
   const [joinServerCode, setServerCode] = useState("");
   const popupRef = useRef(null);
 
-  function handleJoinServer() {}
+  function handleJoinServer() {
+    console.log("Code:", joinServerCode);
+    setPopupIsOpen(false);
+  }
 
   useEffect(() => {
     function handleClickOutside(e) {
       if (popupRef.current && !popupRef.current.contains(e.target)) {
         setPopupIsOpen(false);
-      }
-      if (setPopupIsOpen == false) {
       }
     }
 
@@ -39,7 +40,7 @@ export default function ServerList({
 
       <div className="server-separator"></div>
 
-      {/* Liste des serveurs  la lisaion */}
+      {/* Liste des serveurs */}
       {servers.map((server) => (
         <div key={server.id} className="server-item-wrapper">
           <div
@@ -57,7 +58,7 @@ export default function ServerList({
         </div>
       ))}
 
-      {/* Bouton Ajouter serveur on verra pour le icons par defaut ou autre  */}
+      {/* Bouton Ajouter serveur */}
       <div className="server-item-wrapper">
         <div className="server-item server-add">
           <Plus size={24} strokeWidth={2.5} />
@@ -66,25 +67,37 @@ export default function ServerList({
       </div>
 
       {/* Bouton rejoindre un serveur */}
-      <div className="server-item-wrapper" onClick={() => setPopupIsOpen(true)}>
-        <div className="server-item server-join">
+      <div
+        className="server-item-wrapper"
+        onClick={() => !popupIsOpen && setPopupIsOpen(true)}
+        style={{ pointerEvents: popupIsOpen ? "none" : "auto" }}
+      >
+        <div
+          className={`server-item server-join ${popupIsOpen ? "disabled" : ""}`}
+        >
           <ArrowBigRightDash size={24} strokeWidth={2.5} />
           <div className="server-tooltip">Rejoindre un serveur</div>
         </div>
       </div>
 
       {popupIsOpen && (
-        <div className="PopUp" ref={popupRef}>
-          <input
-            type="text"
-            value={joinServerCode}
-            placeholder="code du serveur"
-            onChange={(e) => setServerCode(e.target.value)}
-          ></input>
-          <button type="button" onClick={handleJoinServer}>
-            Entrer
-          </button>
-        </div>
+        <>
+          <div
+            className="popup-overlay"
+            onClick={() => setPopupIsOpen(false)}
+          ></div>
+          <div className="PopUp" ref={popupRef}>
+            <input
+              type="text"
+              value={joinServerCode}
+              placeholder="Code du serveur"
+              onChange={(e) => setServerCode(e.target.value)}
+            />
+            <button type="button" onClick={handleJoinServer}>
+              Rejoindre
+            </button>
+          </div>
+        </>
       )}
     </div>
   );
