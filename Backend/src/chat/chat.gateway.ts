@@ -76,13 +76,13 @@ export class ChatGateway {
     @MessageBody() data: { idChannel: string },
     @ConnectedSocket() client: Socket,
   ) {
-    const UnderRoom = data.idChannel;
-
+    // on vire le user de tous les room sauf la sienne
     const currentRooms = Array.from(client.rooms);
     currentRooms.forEach((room) => {
       if (room !== client.id) client.leave(room);
     });
 
+    // on fait rejoidnre le  user dans le idchannel selectionnel
     client.join(data.idChannel);
 
     const status = {
@@ -90,11 +90,14 @@ export class ChatGateway {
       status: data.idChannel,
     };
 
-    // envoie a tous les client que user X est sur le channel X
-    client.broadcast.emit('idChannelUser', status);
+    // envoie a tous les cliens de la room que user X est sur le channel X
+
+    // client.broadcast.emit('idChannelUser', status);
+
+    client.to(data.idChannel).emit('idChannelUser', status);
 
     console.log(
-      `Le ${client.id} : est connecté sur le channel/room ${data.idChannel} dans chat.gateways`,
+      `Le ${client.id} : est connecté sur le channel/room ${data.idChannel} [chat.gateways]`,
     );
   }
 }
