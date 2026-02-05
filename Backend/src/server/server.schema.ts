@@ -38,6 +38,9 @@ export class Server {
   @Prop({ type: [ServerMemberSchema], default: [] })
   members: ServerMember[];
 
+  @Prop({ type: [Types.ObjectId], ref: 'Channel', default: [] })
+  channelIds: Types.ObjectId[];
+
   @Prop({ unique: true, required: true })
   inviteCode: string;
 
