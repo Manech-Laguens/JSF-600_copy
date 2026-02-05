@@ -11,7 +11,7 @@ export class CreateServerDto {
   @IsNotEmpty({ message: 'Le nom du serveur est requis' })
   @MinLength(3, { message: 'Le nom doit contenir au moins 3 caractères' })
   @MaxLength(50, { message: 'Le nom ne peut pas dépasser 50 caractères' })
-  name: string;
+  nameServer: string;
 
   @IsString()
   @IsOptional()

@@ -61,7 +61,7 @@ export class ServerService {
     const inviteCode = this.generateInviteCode();
 
     const newServer = new this.serverModel({
-      name: createServerDto.name,
+      name: createServerDto.nameServer,
       description: createServerDto.description,
       ownerId: new Types.ObjectId(userId),
       inviteCode,

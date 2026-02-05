@@ -9,13 +9,15 @@ export default function ServerList({
   selectedServer,
   onServerChange,
 }) {
-  // const [nameServer, setNameSever] = useState("");
+  // const Usestate pour l'info creation
+  const [nameServer, setNameSever] = useState("");
+  const [descriptionServer, setDescritptionServer] = useState("");
 
   async function handleAddServer(e) {
     e.preventDefault();
     const data = {
-      nameServer: "test",
-      description: "ONlyFAN",
+      nameServer: nameServer,
+      description: descriptionServer,
     };
     await fetcher({ url: "/servers", method: "POST", data });
   }
