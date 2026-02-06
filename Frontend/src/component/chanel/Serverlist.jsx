@@ -13,7 +13,8 @@ export default function ServerList({
   onServerChange,
 }) {
   // const Usestate pour l'info creation
-  const { idChannel, setIdChannel } = useSocket();
+  const { idChannel, setIdChannel } = useSocket("");
+  const [serverList, setServerList] = useState([]);
   const [popupIsOpen, setPopupIsOpen] = useState(false);
   const [createPopupOpen, setCreatePopupOpen] = useState(false);
   const [joinServerCode, setJoinServerCode] = useState("");
@@ -63,6 +64,25 @@ export default function ServerList({
     }
   }
 
+  // document.addEventListener("mousedown", handleClickOutside);
+  // return () => document.removeEventListener("mousedown", handleClickOutside);
+
+  // useEffect pour la recuperation des serveurs de l utilisateur
+  // useEffect(() => {
+  //   async function fetchServers() {
+  //     try {
+  //       const response = await fetcher({ url: "/servers", method: "GET" });
+  //       setServerList(response);
+  //     } catch (err) {
+  //       console.error(
+  //         "Erreur recuperation des serveurs depuis serverlist.jsx :",
+  //         err,
+  //       );
+  //     }
+  //   }
+  //   fetchServers();
+  // }, []);
+
   return (
     <div className="server-list">
       {/* Icône Home */}
@@ -75,23 +95,26 @@ export default function ServerList({
 
       <div className="server-separator"></div>
 
-      {/* Liste des serveurs */}
-      {servers.map((server) => (
-        <div key={server.id} className="server-item-wrapper">
-          <div
-            className={`server-item ${selectedServer === server.id ? "active" : ""}`}
-            onClick={() => onServerChange(server.id)}
-          >
-            {/* {server.icon} */}
+      {/* Liste des serveurs  la lisaion */}
+      {serverList
+        .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt))
+        .map((server) => (
+          <div key={server.id} className="server-item-wrapper">
+            <div
+              className={`server-item ${selectedServer === server.id ? "active" : ""}`}
+              onClick={() => onServerChange(server.id)}
+            >
+              {/* Les 2 1er lettres du nom du serveur */}
+              {server.nameServer?.substring(0, 2).toUpperCase()}
+            </div>
+
+            <div
+              className={`server-indicator ${selectedServer === server.id ? "active" : ""}`}
+            ></div>
+
+            <div className="server-tooltip">{server.name}</div>
           </div>
-
-          <div
-            className={`server-indicator ${selectedServer === server.id ? "active" : ""}`}
-          ></div>
-
-          <div className="server-tooltip">{server.name}</div>
-        </div>
-      ))}
+        ))}
 
       {/* creer serveur */}
       <div

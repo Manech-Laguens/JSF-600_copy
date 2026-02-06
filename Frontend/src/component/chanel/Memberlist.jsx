@@ -57,7 +57,7 @@ export default function MemberList({ selectedServer }) {
   return (
     <div className="member-list">
       <h3 className="member-list-header">
-        Membres — {onlineMembers.length}/{members.length}
+        Membres - {onlineMembers.length}/{members.length}
       </h3>
       <div className="member-list-content">
         {members.map((user) => (

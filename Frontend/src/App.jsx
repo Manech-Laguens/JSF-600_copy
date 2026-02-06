@@ -5,23 +5,30 @@ import Register from "./component/register/reglog";
 // import Home from "./component/home/home";
 //import ChatPage from "./component/chanel/chanel";
 import ChatPage from "./component/chanel/Chatpage";
+import ProtectedRoute from "./component/guard/ProtectedRoute";
 
 import "./App.css";
 
 function App() {
   return (
-    <>
-      <SocketProvider>
-        <BrowserRouter>
-          <Routes>
-            {/* <Route path="/" element={<Home />} /> */}
-            <Route path="/" element={<Register />} />
-            <Route path="/chat" element={<ChatPage />} />
-          </Routes>
-        </BrowserRouter>
-      </SocketProvider>
-    </>
+    <BrowserRouter>
+      <Routes>
+        {/* Route normale */}
+        <Route path="/" element={<Register />} />
+
+        {/* Route enveloppée : Le Provider entoure seulement ChatPage */}
+        <Route
+          path="/chat"
+          element={
+            <ProtectedRoute>
+              <SocketProvider>
+                <ChatPage />
+              </SocketProvider>
+            </ProtectedRoute>
+          }
+        />
+      </Routes>
+    </BrowserRouter>
   );
 }
-
 export default App;
