@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { fetcher } from "../../lib/axios";
 
 export default function RegLog() {
-  const navigate = useNavigate;
+  const navigate = useNavigate();
   const [registerData, setRegisterData] = useState({
     name: "",
     username: "",
@@ -62,8 +62,8 @@ export default function RegLog() {
         data: loginData,
       });
 
-      if (response.token) {
-        localStorage.setItem("token", response.token);
+      if (response) {
+        localStorage.setItem("isLoggedIn", "true");
 
         navigate("/chat");
       }

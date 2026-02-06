@@ -20,10 +20,11 @@ function App() {
         <Route
           path="/chat"
           element={
-            // ajouter le protecter route une fois soldé
-            <SocketProvider>
-              <ChatPage />
-            </SocketProvider>
+            <ProtectedRoute>
+              <SocketProvider>
+                <ChatPage />
+              </SocketProvider>
+            </ProtectedRoute>
           }
         />
       </Routes>

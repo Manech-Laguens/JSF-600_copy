@@ -3,9 +3,9 @@ import { Navigate } from "react-router-dom";
 // si token alors ok pour aller sur chat sinon renvoi vers la home page
 
 const ProtectedRoute = ({ children }) => {
-  const token = localStorage.getItem("token");
+  const isLoggedIn = localStorage.getItem("isLoggedIn") === "true";
 
-  if (!token) {
+  if (!isLoggedIn) {
     return <Navigate to="/" replace />;
   }
 
