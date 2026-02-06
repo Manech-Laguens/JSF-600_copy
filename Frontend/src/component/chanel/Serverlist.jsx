@@ -43,21 +43,28 @@ export default function ServerList({
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
-  // useEffect pour la recuperation des serveurs de l utilisateur
-  // useEffect(() => {
-  //   async function fetchServers() {
-  //     try {
-  //       const response = await fetcher({ url: "/servers", method: "GET" });
-  //       setServerList(response);
-  //     } catch (err) {
-  //       console.error(
-  //         "Erreur recuperation des serveurs depuis serverlist.jsx :",
-  //         err,
-  //       );
-  //     }
-  //   }
-  //   fetchServers();
-  // }, []);
+  //useEffect pour la recuperation des serveurs de l utilisateur
+  useEffect(() => {
+    async function fetchServers() {
+      try {
+        const response = await fetcher({ url: "/servers", method: "GET" });
+        setServerList(response);
+        try {
+          console.log(response.id);
+        } catch (err) {
+          console.error(
+            "Pas de id pour le serveur reçus depuis serverlist.jsx",
+          );
+        }
+      } catch (err) {
+        console.error(
+          "Erreur recuperation des serveurs depuis serverlist.jsx :",
+          err,
+        );
+      }
+    }
+    fetchServers();
+  }, []);
 
   return (
     <div className="server-list">

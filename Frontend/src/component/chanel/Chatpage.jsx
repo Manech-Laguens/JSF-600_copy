@@ -6,6 +6,7 @@ import MemberList from "./Messagelist";
 import "./ChatPage.css";
 import { Socket } from "socket.io-client";
 import { useSocket } from "../../context/socketContext";
+import { fetcher } from "../../lib/axios";
 
 //  demo pour l'exemple
 const MOCK_SERVERS = [
@@ -40,20 +41,33 @@ const MOCK_USERS = [
 ];
 
 export default function ChatPage() {
+  // par defaut on met l utilisateur sur le Server1
   const [selectedServer, setSelectedServer] = useState(1);
-  const [selectedChannel, setSelectedChannel] = useState(1);
+  const [selectedChannel, setSelectedChannel] = useState(null);
   // a supprimer un fois la connexion faite
   const [servers, setServers] = useState(MOCK_SERVERS);
-  const [channels, setChannels] = useState(MOCK_CHANNELS);
+  const [channels, setChannels] = useState([]);
   const [users, setUsers] = useState(MOCK_USERS);
   //"###############################################
 
   const [currentUserStatus, setCurrentUserStatus] = useState("online");
   const { idChannel, setIdChannel, setIdServer } = useSocket();
-
+  //#####################################################################################
   // Charger les channels quand le serveur change
   useEffect(() => {
-    if (selectedServer) {
+    if (!selectedServer) return;
+    async function fetcherchannels() {
+      try {
+        const response = await fetcher({
+          url: `/servers/${selectedServer}/channels`,
+          method: "GET",
+        });
+        setChannels(response.data);
+      } catch (err) {
+        console.error("Erreur au chargement des channels dans chatpag.jsx");
+      }
+    }
+    {
       const firstChannel = channels[selectedServer]?.[0];
       if (firstChannel) {
         setSelectedChannel(firstChannel.id);
