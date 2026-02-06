@@ -295,7 +295,7 @@ export class ServerService {
       throw new ForbiddenException("Vous n'êtes pas membre de ce serveur");
     }
 
-    return 'Succes';
+    return server.members;
   }
 
   // PUT /servers/{id}/members/:userId - Update member role

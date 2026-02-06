@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import ServerList from "./Serverlist";
 import ChannelList from "./Channellist";
 import ChatArea from "./Chatarea";
-import MemberList from "./Messagelist";
+import MemberList from "./Memberlist";
 import "./ChatPage.css";
 import { Socket } from "socket.io-client";
 import { useSocket } from "../../context/socketContext";

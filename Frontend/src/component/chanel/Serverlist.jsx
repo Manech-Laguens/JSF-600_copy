@@ -29,10 +29,9 @@ export default function ServerList({
       description: serverDescription,
     };
 
-    console.log("Nom: ", serverName, "Description: ");
-    console.log("Description: ", serverDescription);
+    console.log("Nom: ", serverName, "Description: ", serverDescription);
 
-    await fetcher({ url: "/servers", method: "POST", data });
+    await fetcher({ url: "/servers", method: "POST", data: data });
 
     handleCreatePopupChange(false);
   }
@@ -44,7 +43,7 @@ export default function ServerList({
       inviteCode: joinServerCode,
     };
 
-    await fetcher({ url: "/servers/join", method: "POST", data });
+    await fetcher({ url: "/servers/join", method: "POST", data: data });
 
     handlePopUpChange(false);
   }
