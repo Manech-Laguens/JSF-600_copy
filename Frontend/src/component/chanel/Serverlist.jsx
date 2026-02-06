@@ -14,7 +14,8 @@ export default function ServerList({
   // const Usestate pour l'info creation
   const [nameServer, setNameSever] = useState("");
   const [descriptionServer, setDescritptionServer] = useState("");
-  const { idChannel, setIdChannel } = useSocket();
+  const { idChannel, setIdChannel } = useSocket("");
+  const [serverList, setServerList] = useState([]);
 
   async function handleAddServer(e) {
     e.preventDefault();
@@ -71,22 +72,25 @@ export default function ServerList({
       <div className="server-separator"></div>
 
       {/* Liste des serveurs  la lisaion */}
-      {servers.map((server) => (
-        <div key={server.id} className="server-item-wrapper">
-          <div
-            className={`server-item ${selectedServer === server.id ? "active" : ""}`}
-            onClick={() => onServerChange(server.id)}
-          >
-            {/* {server.icon} */}
+      {serverList
+        .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt))
+        .map((server) => (
+          <div key={server.id} className="server-item-wrapper">
+            <div
+              className={`server-item ${selectedServer === server.id ? "active" : ""}`}
+              onClick={() => onServerChange(server.id)}
+            >
+              {/* Les 2 1er lettres du nom du serveur */}
+              {server.nameServer?.substring(0, 2).toUpperCase()}
+            </div>
+
+            <div
+              className={`server-indicator ${selectedServer === server.id ? "active" : ""}`}
+            ></div>
+
+            <div className="server-tooltip">{server.name}</div>
           </div>
-
-          <div
-            className={`server-indicator ${selectedServer === server.id ? "active" : ""}`}
-          ></div>
-
-          <div className="server-tooltip">{server.name}</div>
-        </div>
-      ))}
+        ))}
 
       {/* Bouton Ajouter serveur on verra pour le icons par defaut ou autre  */}
       <div className="server-item-wrapper">
