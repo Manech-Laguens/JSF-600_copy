@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ChannelsService } from './channels.service';
-import { ChannelsController, MessageController } from './channels.controller';
+import { ChannelsController } from './channels.controller';
 import { ServerChannelsController } from './channels.controller';
 import { MongooseModule } from '@nestjs/mongoose';
 import { Channel, ChannelSchema } from './channels.schema';
@@ -13,11 +13,7 @@ import { Server, ServerSchema } from 'src/server/server.schema';
       { name: Server.name, schema: ServerSchema },
     ]),
   ],
-  controllers: [
-    ChannelsController,
-    ServerChannelsController,
-    MessageController,
-  ],
+  controllers: [ChannelsController, ServerChannelsController],
   providers: [ChannelsService],
   exports: [ChannelsService], //à voir l'utilité
 })

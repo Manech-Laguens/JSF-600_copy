@@ -262,7 +262,6 @@ export class ServerService {
     );
     await server.save();
 
-    // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
     await this.userModel.findByIdAndUpdate(userId, {
       $pull: { serverIds: new Types.ObjectId(serverId) },
     });
