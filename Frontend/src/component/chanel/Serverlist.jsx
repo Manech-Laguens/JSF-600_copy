@@ -48,9 +48,9 @@ export default function ServerList({
     async function fetchServers() {
       try {
         const response = await fetcher({ url: "/servers", method: "GET" });
-        setServerList(response);
+        setServerList(response.data);
         try {
-          console.log(response.id);
+          console.log(response._id);
         } catch (err) {
           console.error(
             "Pas de id pour le serveur reçus depuis serverlist.jsx",
@@ -82,17 +82,17 @@ export default function ServerList({
       {serverList
         .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt))
         .map((server) => (
-          <div key={server.id} className="server-item-wrapper">
+          <div key={server._id} className="server-item-wrapper">
             <div
-              className={`server-item ${selectedServer === server.id ? "active" : ""}`}
-              onClick={() => onServerChange(server.id)}
+              className={`server-item ${selectedServer === server._id ? "active" : ""}`}
+              onClick={() => onServerChange(server._id)}
             >
               {/* Les 2 1er lettres du nom du serveur */}
               {server.nameServer?.substring(0, 2).toUpperCase()}
             </div>
 
             <div
-              className={`server-indicator ${selectedServer === server.id ? "active" : ""}`}
+              className={`server-indicator ${selectedServer === server._id ? "active" : ""}`}
             ></div>
 
             <div className="server-tooltip">{server.name}</div>
