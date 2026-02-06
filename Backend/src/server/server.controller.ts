@@ -35,12 +35,12 @@ export class ServerController {
     return await this.serverService.create(createServerDto, userId);
   }
 
-  //// GET /servers - List user's servers
-  //@Get()
-  //async findAll(@Request() req) {
-  //  const userId = req.user?.userId;
-  //  return await this.serverService.findUsersServers(userId);
-  //}
+  // GET /servers - List user's servers
+  @Get()
+  async findAll(@Request() req) {
+    const userId = req.user?.userId;
+    return await this.serverService.findUserServers(userId);
+  }
 
   // GET /servers/:id - Obtenir les détails d'un serveur
   @Get(':id')
