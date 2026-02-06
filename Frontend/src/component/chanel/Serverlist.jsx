@@ -42,6 +42,21 @@ export default function ServerList({
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
+  // useEffect pour la recuperation des serveurs de l utilisateur
+  useEffect(() => {
+    async function fetchServers() {
+      try {
+        const response = await fetcher({ url: "/servers", method: "GET" });
+        setServerList(response.data);
+      } catch (err) {
+        console.error(
+          "Erreur recuperation des serveurs depuis serverlist.jsx :",
+          err,
+        );
+      }
+    }
+    fetchServers();
+  }, []);
 
   return (
     <div className="server-list">
