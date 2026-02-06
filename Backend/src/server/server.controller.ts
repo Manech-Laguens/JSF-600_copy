@@ -39,7 +39,7 @@ export class ServerController {
   @Get()
   async findAll(@Request() req) {
     const userId = req.user?.userId;
-    return await this.serverService.findUsersServers(userId);
+    return await this.serverService.findUserServers(userId);
   }
 
   // GET /servers/:id - Obtenir les détails d'un serveur

@@ -20,7 +20,6 @@ import { Server, ServerSchema } from '../server/server.schema';
   controllers: [
     ChannelMessagesController, // Routes /channels/{channelId}/messages
     MessagesController, // Routes /messages/{id}
-    ServerMessagesController, // Routes bonus /servers/{serverId}/messages
   ],
   providers: [MessagesService],
   exports: [MessagesService], // Permet d'utiliser MessagesService dans d'autres modules

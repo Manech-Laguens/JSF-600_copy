@@ -7,10 +7,10 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
-import { Message, MessageDocument } from './message.schema';
-import { Channel, ChannelDocument } from '../channels/channel.schema';
+import { Message, MessageDocument } from './messages.schema';
+import { Channel, ChannelDocument } from '../channels/channels.schema';
 import { Server, ServerDocument, UserRole } from '../server/server.schema';
-import { CreateMessageDto, UpdateMessageDto } from './message.dto';
+import { MessageDto } from './messages.dto';
 
 @Injectable()
 export class MessagesService {
