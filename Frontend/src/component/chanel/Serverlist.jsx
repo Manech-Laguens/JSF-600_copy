@@ -32,7 +32,7 @@ export default function ServerList({
 
     console.log("Nom: ", serverName, "Description: ", serverDescription);
 
-    // await fetcher({ url: "/servers", method: "POST", data: data });
+    await fetcher({ url: "/servers", method: "POST", data: data });
 
     handleCreatePopupChange(false);
   }
@@ -44,7 +44,11 @@ export default function ServerList({
       inviteCode: joinServerCode,
     };
 
-    // await fetcher({ url: "/servers/join", method: "POST", data: data });
+    await fetcher({
+      url: `/servers/${joinServerCode}/join`,
+      method: "POST",
+      data: data,
+    });
 
     handlePopUpChange(false);
   }
@@ -57,6 +61,28 @@ export default function ServerList({
     }
   }
 
+  //useEffect pour la recuperation des serveurs de l utilisateur
+  useEffect(() => {
+    async function fetchServers() {
+      try {
+        const response = await fetcher({ url: "/servers", method: "GET" });
+        setServerList(response.data);
+        try {
+          console.log(response._id);
+        } catch (err) {
+          console.error(
+            "Pas de id pour le serveur reçus depuis serverlist.jsx",
+          );
+        }
+      } catch (err) {
+        console.error(
+          "Erreur recuperation des serveurs depuis serverlist.jsx :",
+          err,
+        );
+      }
+    }
+    fetchServers();
+  }, []);
   function handlePopUpChange(isOpen) {
     setPopupIsOpen(isOpen);
     if (!isOpen) {
@@ -68,20 +94,20 @@ export default function ServerList({
   // return () => document.removeEventListener("mousedown", handleClickOutside);
 
   // useEffect pour la recuperation des serveurs de l utilisateur
-  // useEffect(() => {
-  //   async function fetchServers() {
-  //     try {
-  //       const response = await fetcher({ url: "/servers", method: "GET" });
-  //       setServerList(response);
-  //     } catch (err) {
-  //       console.error(
-  //         "Erreur recuperation des serveurs depuis serverlist.jsx :",
-  //         err,
-  //       );
-  //     }
-  //   }
-  //   fetchServers();
-  // }, []);
+  useEffect(() => {
+    async function fetchServers() {
+      try {
+        const response = await fetcher({ url: "/servers", method: "GET" });
+        setServerList(response.data);
+      } catch (err) {
+        console.error(
+          "Erreur recuperation des serveurs depuis serverlist.jsx :",
+          err,
+        );
+      }
+    }
+    fetchServers();
+  }, []);
 
   return (
     <div className="server-list">
@@ -99,20 +125,20 @@ export default function ServerList({
       {serverList
         .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt))
         .map((server) => (
-          <div key={server.id} className="server-item-wrapper">
+          <div key={server._id} className="server-item-wrapper">
             <div
-              className={`server-item ${selectedServer === server.id ? "active" : ""}`}
-              onClick={() => onServerChange(server.id)}
+              className={`server-item ${selectedServer === server._id ? "active" : ""}`}
+              onClick={() => onServerChange(server._id)}
             >
               {/* Les 2 1er lettres du nom du serveur */}
               {server.nameServer?.substring(0, 2).toUpperCase()}
             </div>
 
             <div
-              className={`server-indicator ${selectedServer === server.id ? "active" : ""}`}
+              className={`server-indicator ${selectedServer === server._id ? "active" : ""}`}
             ></div>
 
-            <div className="server-tooltip">{server.nameServer}</div>
+            <div className="server-tooltip">{server.name}</div>
           </div>
         ))}
 

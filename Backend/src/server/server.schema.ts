@@ -46,15 +46,6 @@ export class Server {
 
   @Prop({ default: Date.now })
   createdAt: Date;
-
-  @Prop({ default: Date.now })
-  updatedAt: Date;
 }
 
 export const ServerSchema = SchemaFactory.createForClass(Server);
-
-//// Index pour optimiser les recherches
-//ServerSchema.index({ ownerId: 1 });
-//ServerSchema.index({ inviteCode: 1 });
-//ServerSchema.index({ 'members.userId': 1 });
-//// CRÉE UN BUG
