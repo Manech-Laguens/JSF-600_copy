@@ -197,9 +197,11 @@ export class ChannelsService {
     const server = await this.getServer(serverId);
     this.userIsMember(server, userId);
 
-    const channels = await this.channelModel.find({
-      serverId: new Types.ObjectId(serverId),
-    });
+    const channels = await this.channelModel
+      .find({
+        serverId: new Types.ObjectId(serverId),
+      })
+      .lean();
 
     return channels;
   }

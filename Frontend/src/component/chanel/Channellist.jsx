@@ -76,9 +76,9 @@ export default function ChannelList({
       <div className="channel-list-content">
         {channels.map((channel) => (
           <div
-            key={channel.id}
-            className={`channel-item ${selectedChannel === channel.id ? "active" : ""}`}
-            onClick={() => onChannelChange(channel.id)}
+            key={channel._id}
+            className={`channel-item ${selectedChannel === channel._id ? "active" : ""}`}
+            onClick={() => onChannelChange(channel._id)}
           >
             <Hash size={20} strokeWidth={2} />
             <span>{channel.name}</span>
