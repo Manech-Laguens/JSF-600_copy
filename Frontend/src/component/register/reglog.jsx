@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { fetcher } from "../../lib/axios";
 
 export default function RegLog() {
+  const navigate = useNavigate;
   const [registerData, setRegisterData] = useState({
     name: "",
     username: "",
@@ -55,9 +56,19 @@ export default function RegLog() {
   const handleLogin = async (e) => {
     e.preventDefault();
     try {
-      await fetcher({ url: "/auth/login", method: "POST", data: loginData });
+      const response = await fetcher({
+        url: "/auth/login",
+        method: "POST",
+        data: loginData,
+      });
+
+      if (response.token) {
+        localStorage.setItem("token", response.token);
+
+        navigate("/chat");
+      }
     } catch (err) {
-      console.error("Erreur co");
+      console.error("Erreur sur la connexion dans reglor.jsx");
     }
   };
 

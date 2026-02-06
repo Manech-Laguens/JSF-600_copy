@@ -5,6 +5,7 @@ import Register from "./component/register/reglog";
 // import Home from "./component/home/home";
 //import ChatPage from "./component/chanel/chanel";
 import ChatPage from "./component/chanel/Chatpage";
+import ProtectedRoute from "./component/guard/ProtectedRoute";
 
 import "./App.css";
 
@@ -19,6 +20,7 @@ function App() {
         <Route
           path="/chat"
           element={
+            // ajouter le protecter route une fois soldé
             <SocketProvider>
               <ChatPage />
             </SocketProvider>
