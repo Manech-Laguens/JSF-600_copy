@@ -76,38 +76,37 @@ export class ChannelsController {
     const userId = req.user?.userId || req.user?.id;
     return await this.channelsService.remove(channelId, userId);
   }
-
-  // ##################  champ pour les messages  ################# ----> à mettre dans un controller séparé
-
-  //// POST /channels/{id}/messages - Send a message
-  //@Post(':id/messages')
-  //sendMessage(
-  //  @Param('id') channelId: string, // id du channel
-  //  @Body() data: SendMessageDto,
-  //) {
-  //  console.log(
-  //    `¨Post pour le message : ${data.textMessage} avec un id channel N° :`,
-  //  );
-  //
-  //  // code pour creer en bdd un serveur avec le user en propriétaire
-  //
-  //  // petit secu de parano. on interdit l'acces si l'id serveur cliqué et pas identique au id serveur utilisateur
-  //  // if (String (idServerUrl) !== String (data.idServer)) {
-  //  //   throw new BadRequestException("Tentative de corruption de serveur");
-  //  // }
-  //
-  //  return 'Ok pour envoie de message ';
-  //}
-  //
-  //// GET /channels/{id}/messages - Get channel message history
-  //@Get(':id/messages')
-  //findAllMessages(@Param('id') channelId: string) {
-  //  console.log(
-  //    `Demande historique des messages du channel N° : ${channelId} `,
-  //  );
-  //  return 'findAllMessages succes';
-  //}
 }
+// ##################  champ pour les messages  ################# ----> à mettre dans un controller séparé
+
+//// POST /channels/{id}/messages - Send a message
+//@Post(':id/messages')
+//sendMessage(
+//  @Param('id') channelId: string, // id du channel
+//  @Body() data: SendMessageDto,
+//) {
+//  console.log(
+//    `¨Post pour le message : ${data.textMessage} avec un id channel N° :`,
+//  );
+//
+//  // code pour creer en bdd un serveur avec le user en propriétaire
+//
+//  // petit secu de parano. on interdit l'acces si l'id serveur cliqué et pas identique au id serveur utilisateur
+//  // if (String (idServerUrl) !== String (data.idServer)) {
+//  //   throw new BadRequestException("Tentative de corruption de serveur");
+//  // }
+//
+//  return 'Ok pour envoie de message ';
+//}
+//
+//// GET /channels/{id}/messages - Get channel message history
+//@Get(':id/messages')
+//findAllMessages(@Param('id') channelId: string) {
+//  console.log(
+//    `Demande historique des messages du channel N° : ${channelId} `,
+//  );
+//  return 'findAllMessages succes';
+//}
 
 //@Controller('messages')
 //@UseGuards(JwtAuthGuard)
