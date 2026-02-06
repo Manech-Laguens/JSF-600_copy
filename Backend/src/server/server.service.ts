@@ -5,6 +5,7 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { CreateServerDto } from './dto/create-server.dto';
 import {
@@ -70,11 +71,11 @@ export class ServerService {
     const newServer = new this.serverModel({
       name: createServerDto.nameServer,
       description: createServerDto.description,
-      ownerId: userId,
+      ownerId: new Types.ObjectId(userId),
       inviteCode,
       members: [
         {
-          userId: userId,
+          userId: new Types.ObjectId(userId),
           role: UserRole.OWNER,
           joinedAt: new Date(),
         },
@@ -99,22 +100,26 @@ export class ServerService {
     };
   }
 
-  // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-  // GET /servers - List user's servers <---------------- ne fonctionne pas
-  //async findUsersServers(userId: any) {
-  //  const user = await this.userModel.findById(userId);
-  //
-  //  if (!user) {
-  //    throw new NotFoundException('Utilisateur non trouvé');
-  //  }
-  //
-  //  const user = await this.userModel
-  //    .findById(userId)
-  //    .populate('serverIds')
-  //    .lean();
-  //
-  //  return user.serverIds;
-  //}
+  // GET /servers - List user's servers
+  async findUserServers(userId: string) {
+    console.log('Service FindUserServers (server.service)');
+    const user = await this.userModel
+      .findById(userId) // retourne le document qui a cet id
+
+      // Replaces ObjectId fields with actual documents from the referenced collection using the ref option in the schema.
+      // dans le db on stock uniquement les id des serveurs MAIS populate recupere les donnés du reste de l'objet (donc on a TOUT les infos du server après)
+      .populate('serverIds')
+
+      //https://mongoosejs.com/docs/tutorials/lean.html -> Convertit le résultat Mongoose en plain JavaScript object
+      // non seulement c'est ce dont on a besoin, ça rend la compilation plus rapide aussi
+      .lean();
+
+    if (!user) {
+      throw new UnauthorizedException('Utilisateur non authentifié');
+    }
+
+    return user.serverIds;
+  }
 
   //GET /server/{id} - Get server details
   async findOne(serverId: string, userId: string) {
