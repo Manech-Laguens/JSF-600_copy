@@ -32,7 +32,7 @@ export default function ServerList({
 
     console.log("Nom: ", serverName, "Description: ", serverDescription);
 
-    await fetcher({ url: "/servers", method: "POST", data: data });
+    // await fetcher({ url: "/servers", method: "POST", data: data });
 
     handleCreatePopupChange(false);
   }
@@ -44,7 +44,7 @@ export default function ServerList({
       inviteCode: joinServerCode,
     };
 
-    await fetcher({ url: "/servers/join", method: "POST", data: data });
+    // await fetcher({ url: "/servers/join", method: "POST", data: data });
 
     handlePopUpChange(false);
   }
@@ -112,7 +112,7 @@ export default function ServerList({
               className={`server-indicator ${selectedServer === server.id ? "active" : ""}`}
             ></div>
 
-            <div className="server-tooltip">{server.name}</div>
+            <div className="server-tooltip">{server.nameServer}</div>
           </div>
         ))}
 

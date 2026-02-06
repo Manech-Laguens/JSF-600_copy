@@ -60,7 +60,7 @@ export default function ChannelList({
 
   const handleStatusChange = (newStatus) => {
     onStatusChange(newStatus);
-    setIsStatus(newStatus);
+    // setIsStatus(newStatus); // undefined
     setShowStatusMenu(false);
   };
 
