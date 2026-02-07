@@ -16,12 +16,13 @@ export default function ChatArea({ channel, selectedChannel }) {
   useEffect(() => {
     if (!socket) return;
 
-    socket.on("message_serveur", (msgServer) => {
-      handleNewMessage(msgServer);
+    socket.on("message_user", (msgUser) => {
+      console.log("Borcast ouvert sur message_user : ", msgUser);
+      handleNewMessage(msgUser);
     });
 
     return () => {
-      socket.off("message_serveur");
+      socket.off("message_user");
       socket.off("user_typing_server");
     };
   }, [socket]);
@@ -69,9 +70,14 @@ export default function ChatArea({ channel, selectedChannel }) {
           "Message de type text entrant dans le handleSend de chatarea.jsx",
         );
         // envoi sur la route avec controle DTO
-        await axios.post(`${apiUrl}/chat/userSend`, {
-          text: messageData.content.trim(),
-          channelId: selectedChannel,
+
+        console.log(messageData);
+        await fetcher({
+          url: `channels/${selectedChannel}/messages`,
+          method: "POST",
+          data: {
+            content: messageData.content.trim(),
+          },
         });
       } else if (messageData.type === "audio") {
         console.log("Message entrant en audio");

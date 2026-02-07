@@ -8,7 +8,7 @@ import {
 import { Message, MessageSchema } from './messages.schema';
 import { Channel, ChannelSchema } from '../channels/channels.schema';
 import { Server, ServerSchema } from '../server/server.schema';
-
+import { ChatGateway } from 'src/chat/chat.gateway';
 @Module({
   imports: [
     MongooseModule.forFeature([
@@ -21,7 +21,7 @@ import { Server, ServerSchema } from '../server/server.schema';
     ChannelMessagesController, // Routes /channels/{channelId}/messages
     MessagesController, // Routes /messages/{id}
   ],
-  providers: [MessagesService],
+  providers: [MessagesService, ChatGateway],
   exports: [MessagesService], // Permet d'utiliser MessagesService dans d'autres modules
 })
 export class MessagesModule {}

@@ -18,6 +18,7 @@ import { Server, ServerDocument, UserRole } from '../server/server.schema';
 import { MessageDto } from './messages.dto';
 import * as path from 'path';
 import * as fs from 'fs';
+import { ChatGateway } from 'src/chat/chat.gateway';
 
 @Injectable()
 export class MessagesService {
@@ -25,6 +26,7 @@ export class MessagesService {
     @InjectModel(Message.name) private messageModel: Model<MessageDocument>,
     @InjectModel(Channel.name) private channelModel: Model<ChannelDocument>,
     @InjectModel(Server.name) private serverModel: Model<ServerDocument>,
+    private readonly chatGateway: ChatGateway,
   ) {}
   //################# Banword #################
   //### Notre module de ban words partie chargement et mise en memoire du fichier
@@ -177,6 +179,24 @@ export class MessagesService {
     });
 
     await newMessage.save();
+
+    const populatedMessage = await newMessage.populate({
+      path: 'authorId',
+      select: 'username name',
+    });
+    console.log('messagepop : ', populatedMessage);
+
+    try {
+      this.chatGateway.server.to(channelId).emit('message_user', {
+        _id: populatedMessage._id,
+        content: populatedMessage.content,
+        author: populatedMessage.authorId,
+        createdAt: populatedMessage.createdAt,
+        channelId: channelId,
+      });
+    } catch (err) {
+      console.log('erreur sur le brodcast dans messeges.service');
+    }
 
     await this.channelModel.findByIdAndUpdate(channelId, {
       $addToSet: { messageIds: newMessage._id },
