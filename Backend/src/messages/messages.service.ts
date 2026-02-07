@@ -188,53 +188,45 @@ export class MessagesService {
     };
   }
 
-  async findAllByChannel(
-    channelId: string,
-    userId: string,
-    limit = 50, // 50 par défaut
-    limMessageID?: string, // D d'un message, pour charger les messages avant celui-ci
-  ) {
+  async findAllByChannel(channelId: string, userId: string, query?: any) {
     console.log('Service FindAllMessages (messages.service)');
+    return {
+      message: 'Message supprimé avec succès',
+    };
+  }
+
+  async remove(messageId: string, userId: string) {
+    console.log('Service DeleteMessage (messages.service)');
 
     // LES VÉRIFICATIONS
     this.userIdValid(userId);
-    this.channelIdValid(channelId);
-    const channel = await this.getChannel(channelId);
-    const server = await this.getServer(channel.serverId.toString());
-    this.userIsMember(server, userId);
+    this.messageIdValid(messageId);
+    const message = await this.getMessage(messageId);
+    const server = await this.getServer(message.serverId.toString());
 
-    // Construire la requête
-    const query: any = {
-      channelId: new Types.ObjectId(channelId),
-    };
+    // Permissions :
+    const isAuthor = message.authorId.toString() === userId;
+    const hasAdminPerms = this.hasAdminPermission(server, userId);
 
-    // Pagination : si limMessageID est fourni, récupérer les messages avant ce message
-    if (limMessageID && Types.ObjectId.isValid(limMessageID)) {
-      const limMessageIDMessage =
-        await this.messageModel.findById(limMessageID);
-      if (limMessageIDMessage) {
-        query.createdAt = { $lt: limMessageIDMessage.createdAt };
-      }
+    if (!isAuthor && !hasAdminPerms) {
+      throw new ForbiddenException(
+        'Vous ne pouvez supprimer que vos propres messages (ou être admin)',
+      );
     }
+    console.log('Vous avez les permissions pour supprimer ce message');
 
-    const messages = await this.messageModel
-      .find(query)
-      .populate('authorId', 'username name status')
-      .sort({ createdAt: -1 }) // Plus récent en premier
-      .limit(limit)
-      .lean();
+    //suppression du message du db de channel
+    await this.channelModel.findByIdAndUpdate(message.channelId, {
+      $pull: { messageIds: new Types.ObjectId(messageId) },
+    });
 
-    // Inverser l'ordre pour avoir du plus ancien au plus récent
-    const orderedMessages = messages.reverse();
+    //suppression de message du db des messages
+    await this.messageModel.findByIdAndDelete(messageId);
 
-    console.log(
-      `✅ Récupéré ${orderedMessages.length} messages du channel ${channelId}`,
-    );
+    console.log(`Message ${messageId} supprimé par ${userId}`);
 
-    return orderedMessages;
-  }
-
-  async remove(id: string, userId: any) {
-    throw new Error('Method not implemented.');
+    return {
+      message: 'Message supprimé avec succés',
+    };
   }
 }
