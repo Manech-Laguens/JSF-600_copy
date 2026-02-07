@@ -203,8 +203,6 @@ export class MessagesService {
     const server = await this.getServer(channel.serverId.toString());
     this.userIsMember(server, userId);
 
-    // OPTION 1 : Utiliser channel.messageIds avec populate (PLUS SIMPLE)
-
     // Si limMessageID est fourni, trouver son index dans le tableau
     let startIndex = 0;
     if (limMessageID && Types.ObjectId.isValid(limMessageID)) {
@@ -231,13 +229,13 @@ export class MessagesService {
     });
 
     // Extraire les messages du channel
-    let messages = populatedChannel.messageIds || [];
+    const messages = populatedChannel.messageIds;
 
     // Pagination manuelle : prendre les X messages à partir de startIndex
     const paginatedMessages = messages.slice(startIndex, startIndex + limit);
 
     console.log(
-      `✅ Récupéré ${paginatedMessages.length} messages du channel ${channelId}`,
+      `Recupéré ${paginatedMessages.length} messages du channel ${channelId}`,
     );
 
     return paginatedMessages;
