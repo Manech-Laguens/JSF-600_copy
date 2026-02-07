@@ -15,6 +15,7 @@ export const SocketProvider = ({ children }) => {
   const [idChannel, setIdChannel] = useState("");
   const [idServer, setIdServer] = useState("");
   const [pseudo, setPseudo] = useState("");
+  const [typingUsers, setTypingUsers] = useState([]);
 
   useEffect(() => {
     const newSocket = io("http://localhost:3000", {
@@ -77,6 +78,8 @@ export const SocketProvider = ({ children }) => {
         setIdServer,
         pseudo,
         setPseudo,
+        typingUsers,
+        setTypingUsers,
       }}
     >
       {children}
