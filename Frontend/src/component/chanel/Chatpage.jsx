@@ -51,7 +51,8 @@ export default function ChatPage() {
   //"###############################################
 
   const [currentUserStatus, setCurrentUserStatus] = useState("online");
-  const { idChannel, setIdChannel, setIdServer } = useSocket();
+  const { idChannel, setIdChannel, setIdServer, pseudo, setPseudo } =
+    useSocket();
   //#####################################################################################
 
   // Charger les channels quand le serveur change
@@ -80,6 +81,15 @@ export default function ChatPage() {
 
     fetcherchannels();
   }, [selectedServer]);
+
+  useEffect(() => {
+    async function infoUser() {
+      const response = await fetcher({ url: "/me", method: "GET" });
+      setPseudo(response.data.username);
+      console.log("L'utilisateur à le pseudo : ", response.data.username);
+    }
+    infoUser();
+  }, []);
 
   const handleServerChange = (serverId) => {
     setSelectedServer(serverId);
