@@ -100,7 +100,7 @@ export default function RegLog() {
             <input
               className="input"
               type="text"
-              placeholder="JeanDu75"
+              placeholder="JeanDuJardin"
               value={registerData.username}
               onChange={(e) =>
                 setRegisterData({ ...registerData, username: e.target.value })

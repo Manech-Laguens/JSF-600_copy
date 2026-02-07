@@ -1,12 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import {
-  Hash,
-  ChevronDown,
-  Mic,
-  Headphones,
-  Settings,
-  Circle,
-} from "lucide-react";
+import { Hash, ChevronDown, LogOut, Circle } from "lucide-react";
 import "./ChannelList.css";
 import { useSocket } from "../../context/socketContext";
 
@@ -76,9 +69,9 @@ export default function ChannelList({
       <div className="channel-list-content">
         {channels.map((channel) => (
           <div
-            key={channel.id}
-            className={`channel-item ${selectedChannel === channel.id ? "active" : ""}`}
-            onClick={() => onChannelChange(channel.id)}
+            key={channel._id}
+            className={`channel-item ${selectedChannel === channel._id ? "active" : ""}`}
+            onClick={() => onChannelChange(channel._id)}
           >
             <Hash size={20} strokeWidth={2} />
             <span>{channel.name}</span>
@@ -90,7 +83,7 @@ export default function ChannelList({
       <div className="user-profile">
         <div className="user-info">
           <div className="user-avatar-wrapper">
-            <div className="user-avatar">😊</div>
+            <div className="user-avatar">:(</div>
             <div
               className={`user-status ${getStatusColor(currentUserStatus)}`}
               onClick={() => setShowStatusMenu(!showStatusMenu)}
@@ -108,13 +101,7 @@ export default function ChannelList({
 
         <div className="user-controls">
           <button className="control-btn">
-            <Mic size={18} />
-          </button>
-          <button className="control-btn">
-            <Headphones size={18} />
-          </button>
-          <button className="control-btn">
-            <Settings size={18} />
+            <LogOut size={18} />
           </button>
         </div>
       </div>

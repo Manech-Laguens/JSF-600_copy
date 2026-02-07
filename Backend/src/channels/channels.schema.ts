@@ -11,6 +11,9 @@ export class Channel {
   @Prop({ type: Types.ObjectId, ref: 'Server', required: true })
   serverId: Types.ObjectId;
 
+  @Prop({ type: [Types.ObjectId], ref: 'Message', default: [] })
+  messageIds: Types.ObjectId[];
+
   @Prop({ default: Date.now })
   createdAt: Date;
 }

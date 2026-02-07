@@ -17,17 +17,8 @@ export class Message {
   @Prop({ type: Types.ObjectId, ref: 'Server', required: true })
   serverId: Types.ObjectId;
 
-  //@Prop({ default: false })
-  //isDeleted: boolean; // Pour soft delete
-  //
-  //@Prop({ type: Date })
-  //deletedAt: Date;
-  //
-  //@Prop({ type: Types.ObjectId, ref: 'User' })
-  //deletedBy: Types.ObjectId;
-  //
-  //@Prop({ default: Date.now })
-  //createdAt: Date;
+  @Prop({ default: Date.now })
+  createdAt: Date;
 }
 
 export const MessageSchema = SchemaFactory.createForClass(Message);

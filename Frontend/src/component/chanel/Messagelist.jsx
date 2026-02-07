@@ -15,17 +15,30 @@ export default function MessageList({ messages = [] }) {
     scrollToBottom();
   }, [messages]);
 
+  const getAuthorId = (msg) => {
+    if (!msg) return null;
+    return msg.author?._id || msg.authorId?._id || msg.authorId;
+  };
+
   return (
     <div className="message-list">
       {messages.map((message, index) => {
         const prevMessage = index > 0 ? messages[index - 1] : null;
-        const showAvatar =
-          !prevMessage ||
-          prevMessage.userId !== message.userId ||
-          new Date(message.date) - new Date(prevMessage.date) > 300000; // 5 min
+        const isDifferentAuthor =
+          getAuthorId(prevMessage) !== getAuthorId(message);
+        const isTimeElapsed = prevMessage
+          ? new Date(message.createdAt) - new Date(prevMessage.createdAt) >
+            300000
+          : true;
+
+        const showAvatar = !prevMessage || isDifferentAuthor || isTimeElapsed;
 
         return (
-          <Message key={message.id} message={message} showAvatar={showAvatar} />
+          <Message
+            key={message._id || index}
+            message={message}
+            showAvatar={showAvatar}
+          />
         );
       })}
       <div ref={messagesEndRef} />

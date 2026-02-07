@@ -42,7 +42,7 @@ const MOCK_USERS = [
 
 export default function ChatPage() {
   // par defaut on met l utilisateur sur le Server1
-  const [selectedServer, setSelectedServer] = useState(1);
+  const [selectedServer, setSelectedServer] = useState("");
   const [selectedChannel, setSelectedChannel] = useState(null);
   // a supprimer un fois la connexion faite
   const [servers, setServers] = useState(MOCK_SERVERS);
@@ -51,29 +51,45 @@ export default function ChatPage() {
   //"###############################################
 
   const [currentUserStatus, setCurrentUserStatus] = useState("online");
-  const { idChannel, setIdChannel, setIdServer } = useSocket();
+  const { idChannel, setIdChannel, setIdServer, pseudo, setPseudo } =
+    useSocket();
   //#####################################################################################
+
   // Charger les channels quand le serveur change
   useEffect(() => {
     if (!selectedServer) return;
+
     async function fetcherchannels() {
       try {
         const response = await fetcher({
           url: `/servers/${selectedServer}/channels`,
           method: "GET",
         });
-        setChannels(response.data);
+
+        const data = response.data;
+        setChannels(data);
+
+        if (data) {
+          const firstChannelId = data[0]._id;
+          setIdChannel(firstChannelId);
+          setSelectedChannel(firstChannelId);
+        }
       } catch (err) {
-        console.error("Erreur au chargement des channels dans chatpag.jsx");
+        console.error("Erreur au chargement des channels");
       }
     }
-    {
-      const firstChannel = channels[selectedServer]?.[0];
-      if (firstChannel) {
-        setSelectedChannel(firstChannel.id);
-      }
+
+    fetcherchannels();
+  }, [selectedServer]);
+
+  useEffect(() => {
+    async function infoUser() {
+      const response = await fetcher({ url: "/me", method: "GET" });
+      setPseudo(response.data.username);
+      console.log("L'utilisateur à le pseudo : ", response.data.username);
     }
-  }, [selectedServer, channels]);
+    infoUser();
+  }, []);
 
   const handleServerChange = (serverId) => {
     setSelectedServer(serverId);
@@ -89,19 +105,22 @@ export default function ChatPage() {
     setCurrentUserStatus(newStatus);
   };
 
-  const currentServerName = servers.find((s) => s.id === selectedServer)?.name;
-  const currentChannels = channels[selectedServer] || [];
-  const currentChannel = currentChannels.find((c) => c.id === selectedChannel);
+  const currentChannels = Array.isArray(channels) ? channels : [];
+  const currentServerName =
+    servers.find((s) => (s._id || s.id) === selectedServer)?.name || "Serveur";
+  const currentChannel = currentChannels.find((c) => c._id === selectedChannel);
 
   return (
     <div className="chat-page">
       <ServerList
+        // doublon mais a concserver pour la suite
         servers={servers}
         selectedServer={selectedServer}
         onServerChange={handleServerChange}
       />
 
       <ChannelList
+        // doublon mais a concserver pour la suite
         serverName={currentServerName}
         channels={currentChannels}
         selectedChannel={selectedChannel}

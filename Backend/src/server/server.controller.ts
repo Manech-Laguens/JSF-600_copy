@@ -96,7 +96,7 @@ export class ServerController {
   @Put(':id/members/:memberId')
   async updateMemberRole(
     @Param('id') id: string,
-    @Param('memberId') memberId: string, //pas sur qu'on puisse l'avoir en param, à voir avec le config du front pour modifier ça à body
+    @Param('memberId') memberId: string,
     @Body() updateMemberRoleDto: UpdateMemberRoleDto,
     @Request() req,
   ) {

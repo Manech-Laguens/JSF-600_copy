@@ -14,6 +14,8 @@ export const SocketProvider = ({ children }) => {
   const [isStatus, setIsStatus] = useState("En ligne");
   const [idChannel, setIdChannel] = useState("");
   const [idServer, setIdServer] = useState("");
+  const [pseudo, setPseudo] = useState("");
+  const [typingUsers, setTypingUsers] = useState([]);
 
   useEffect(() => {
     const newSocket = io("http://localhost:3000", {
@@ -74,6 +76,10 @@ export const SocketProvider = ({ children }) => {
         setIdChannel,
         idServer,
         setIdServer,
+        pseudo,
+        setPseudo,
+        typingUsers,
+        setTypingUsers,
       }}
     >
       {children}

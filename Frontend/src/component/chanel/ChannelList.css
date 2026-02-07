@@ -183,6 +183,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 8px;
   background: none;
   border: none;
   color: #b9bbbe;

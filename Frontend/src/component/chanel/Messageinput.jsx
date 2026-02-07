@@ -7,8 +7,12 @@ import { useSocket } from "../../context/socketContext";
 // message envoyé par post au serveur.
 // la mise a jour de ce message dans le champ est dans chatarea en websocket
 
-export default function MessageInput({ channelName, onSendMessage }) {
-  const { socket, isTyping, setIstyping } = useSocket();
+export default function MessageInput({
+  channelName,
+  selectedChannel,
+  onSendMessage,
+}) {
+  const { socket, isTyping, setIstyping, pseudo } = useSocket();
   const [messageUser, setMessageUser] = useState("");
   const [isRecording, setIsRecording] = useState(false);
   const [recordingTime, setRecordingTime] = useState(0);
@@ -44,10 +48,10 @@ export default function MessageInput({ channelName, onSendMessage }) {
       });
       setMessageUser("");
       setIstyping(false);
-      socket?.emit("user_typing", { userName: "Utilisateur", isTyping: false });
+      socket?.emit("user_typing", { userName: "user", isTyping: false });
     }
   };
-
+  // pour le istyping
   const handleInputChange = (e) => {
     const textValue = e.target.value;
     setMessageUser(textValue);
@@ -56,19 +60,31 @@ export default function MessageInput({ channelName, onSendMessage }) {
 
     if (!isTyping && textValue.length > 0) {
       setIstyping(true);
-      socket.emit("user_typing", { userName: "Utilisateur", isTyping: true });
+      socket.emit("user_typing", {
+        userName: pseudo,
+        channelId: selectedChannel,
+        isTyping: true,
+      });
     }
 
     if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
 
     typingTimeoutRef.current = setTimeout(() => {
       setIstyping(false);
-      socket.emit("user_typing", { userName: "Utilisateur", isTyping: false });
+      socket.emit("user_typing", {
+        userName: pseudo,
+        isTyping: false,
+        channelId: selectedChannel,
+      });
     }, 5000);
 
     if (textValue.length === 0) {
       setIstyping(false);
-      socket.emit("user_typing", { userName: "Utilisateur", isTyping: false });
+      socket.emit("user_typing", {
+        userName: pseudo,
+        isTyping: false,
+        channelId: selectedChannel,
+      });
     }
   };
   // permet l'enregistement audio avec le package du navivateur
@@ -164,9 +180,11 @@ export default function MessageInput({ channelName, onSendMessage }) {
             >
               <MicIcon size={20} />
             </button>
+            {/* 
             <button type="button" className="action-btn">
               <Paperclip size={20} />
             </button>
+             */}
             <button type="button" className="action-btn">
               <Smile size={20} />
             </button>

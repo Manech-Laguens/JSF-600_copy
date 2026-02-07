@@ -33,31 +33,73 @@ export class ServerService {
     return nanoid(6);
   }
 
-  // Vérifie si un utilisateur est membre d'un serveur
+  // L'utilisateur est membre ?
   private isMember(server: ServerDocument, userId: string): boolean {
-    // La méthode some() des instances Array retourne true si elle trouve un élément dans le tableau qui satisfait la fonction de test fournie.
-    const user = server.members.some(
-      (member) => member.userId.toString() === userId,
-    );
-    return user;
+    return server.members.some((member) => member.userId.toString() === userId);
   }
 
-  // Vérifie si l'utilisateur a la permission
+  private getOneMember(server: ServerDocument, userId: string): boolean {
+    const member = server.members.some(
+      (member) => member.userId.toString() === userId,
+    );
+    if (!member) {
+      throw new ForbiddenException("Vous n'êtes pas membre de ce serveur");
+    }
+    return member;
+  }
+
+  // Son role ?
   private getMemberRole(server: ServerDocument, userId: string) {
     if (server.ownerId.toString() === userId) {
       return UserRole.OWNER;
     }
-    const member = server.members.find((m) => m.userId.toString() === userId);
-    // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-    console.log(member, '<- member (server.service)');
+    const member = server.members.find((m) => m.userId.toString() === userId); // find retourne directement l'objet du coup il faut convertir
     return member ? member.role : null;
-    //return condition ? valeur_si_vrai : valeur_si_faux; (if else one liner)
+    // on doit mettre : null parce que UserRole ne peut pas etre null et on peut ne pas etre membre
+    // le sytaxe est une if/else oneliner
   }
 
+  // Il a les permissions d'admin ? (owner ou admin)
   private hasAdminPermission(server: ServerDocument, userId: string): boolean {
     const role = this.getMemberRole(server, userId);
-    console.log(role, "-> role de l'utilisateur(server.service)");
-    return role === UserRole.OWNER || role === UserRole.ADMIN;
+    if (role === UserRole.OWNER || role === UserRole.ADMIN) {
+      return true;
+    }
+    return false;
+  }
+
+  private userIsOwner(server: ServerDocument, userId: string) {
+    if (server.ownerId.toString() !== userId) {
+      console.log('Seul le propriétaire peut effectuer cette action');
+      return false;
+    }
+    console.log('Vous êtes bien le propriétaire');
+    return true;
+  }
+
+  //################# Vérifications d'existance #################
+
+  private userIdValid(userId: string) {
+    if (!userId) {
+      throw new UnauthorizedException('Utilisateur non authentifié');
+    }
+    console.log('ID de serveur est validé');
+  }
+
+  private serverIdValid(serverId: string) {
+    if (!Types.ObjectId.isValid(serverId)) {
+      throw new BadRequestException('ID de serveur invalide');
+    }
+    console.log('ID de serveur est valide');
+  }
+
+  private async getServer(serverId: string) {
+    const server = await this.serverModel.findById(serverId);
+    if (!server) {
+      throw new NotFoundException('Serveur non trouvé');
+    }
+    console.log('Serveur est trouvé');
+    return server;
   }
 
   // LES REQUETTES
@@ -232,6 +274,9 @@ export class ServerService {
       role: UserRole.MEMBER,
       joinedAt: new Date(),
     });
+
+    server.inviteCode = this.generateInviteCode();
+
     await server.save();
 
     await this.userModel.findByIdAndUpdate(userId, {
@@ -261,7 +306,12 @@ export class ServerService {
       throw new BadRequestException("Vous n'êtes pas membre de ce serveur");
     }
 
-    // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+    if (server.ownerId.toString() === userId) {
+      throw new ForbiddenException(
+        'Transférez la propriété du serveur avant de le quitter',
+      );
+    }
+
     server.members = server.members.filter(
       (member) => member.userId.toString() !== userId,
     );
@@ -271,7 +321,7 @@ export class ServerService {
       $pull: { serverIds: new Types.ObjectId(serverId) },
     });
 
-    console.log(`✅ User ${userId} retiré du serveur ${serverId}`);
+    console.log(`User ${userId} retiré du serveur ${serverId}`);
 
     return {
       message: 'Vous avez quitté le serveur avec succès',
@@ -311,30 +361,14 @@ export class ServerService {
   ) {
     console.log('Service UpdateMemberRole (server.service)');
 
-    if (
-      !Types.ObjectId.isValid(serverId) ||
-      !Types.ObjectId.isValid(memberId)
-    ) {
-      throw new BadRequestException('ID invalide');
-    }
+    this.userIdValid(userId);
+    this.serverIdValid(serverId);
+    const server = await this.getServer(serverId);
+    const userAdmin = this.hasAdminPermission(server, userId);
 
-    const server = await this.serverModel.findById(serverId);
-
-    if (!server) {
-      throw new NotFoundException('Serveur non trouvé');
-    }
-
-    // Seul le propriétaire peut changer les rôles
-    if (server.ownerId.toString() !== userId) {
+    if (!userAdmin) {
       throw new ForbiddenException(
-        'Seul le propriétaire peut modifier les rôles',
-      );
-    }
-
-    // On ne peut pas changer le rôle du propriétaire
-    if (server.ownerId.toString() === memberId) {
-      throw new BadRequestException(
-        'Impossible de modifier le rôle du propriétaire',
+        'Seul le propriétaire peut effectuer cette action',
       );
     }
 
@@ -344,10 +378,30 @@ export class ServerService {
       throw new NotFoundException('Membre non trouvé dans ce serveur');
     }
 
+    if (userId === memberId) {
+      throw new BadRequestException(
+        'Vous ne pouvez pas modifier votre propre rôle',
+      );
+    }
+    if (
+      updateMemberRoleDto.role === UserRole.OWNER &&
+      server.ownerId.toString() === userId
+    ) {
+      // jsp pq mais meme aprés avoir passé la vérif il bug du coup j'ai du le remettre
+      const user = server.members.find((m) => m.userId.toString() === userId);
+      if (user) {
+        user.role = UserRole.MEMBER;
+      }
+
+      member.role = UserRole.OWNER;
+      server.ownerId = new Types.ObjectId(memberId);
+
+      await server.save();
+    }
+
+    // CAS NORMAL : Changement de rôle (ADMIN ou MEMBER)
     member.role = updateMemberRoleDto.role as UserRole;
     await server.save();
-
-    console.log(`✅ Rôle de ${memberId} changé en ${member.role}`);
 
     return {
       message: 'Rôle du membre mis à jour avec succès',

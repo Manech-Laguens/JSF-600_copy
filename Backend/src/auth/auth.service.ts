@@ -80,7 +80,6 @@ export class AuthService {
     // rend l'utilisateur online directement mais à voir si on met en place le changement manuel des status qui ecrase tout changement une fois changé manuellement
     user.status = 'online';
     await user.save();
-    console.log(user._id, '(auth.service)');
 
     const token = this.jwtService.sign({
       userId: user._id.toString(),
@@ -92,10 +91,10 @@ export class AuthService {
 
   // Ce fonction n'est implementé nulle part car on n'a pas de bouton logout actuellement
   // il faut faire en sorte qu'il se declanche automatiquement quand on ferme le fenetre
-  async logout(id: string) {
+  async logout(userId) {
     console.log('Service Logout (auth.service)');
 
-    const user = await this.userModel.findById(id);
+    const user = await this.userModel.findById(userId);
     if (!user) {
       throw new UnauthorizedException('Utilisateur non trouvé');
     }
@@ -103,7 +102,7 @@ export class AuthService {
     user.status = 'offline';
     await user.save();
 
-    console.log('logout réussi (auth.service)');
+    console.log('status est offline');
 
     return 'Succes';
   }

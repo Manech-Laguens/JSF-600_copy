@@ -1,29 +1,97 @@
 import { useState, useRef, useEffect } from "react";
-import { Hash, Search, Users } from "lucide-react";
+import { Hash, Users, EllipsisVertical } from "lucide-react";
 import MessageList from "./Messagelist";
 import MessageInput from "./Messageinput";
 import "./ChatArea.css";
-import { SocketProvider } from "../../context/socketContext";
+import { SocketProvider, useSocket } from "../../context/socketContext";
 import axios from "axios";
+import { fetcher } from "../../lib/axios";
 
 export default function ChatArea({ channel, selectedChannel }) {
   const [messages, setMessages] = useState({});
-  const [socket, setSocket] = useState(null);
+  const { socket, typingUsers, setTypingUsers } = useSocket();
   const apiUrl = import.meta.env.VITE_API_URL;
 
   // on active le websocket pour les messages des autres utilisateur envoyé par le serveur
   useEffect(() => {
     if (!socket) return;
 
-    socket.on("message_serveur", (msgServer) => {
-      handleNewMessage(msgServer);
+    socket.on("message_user", (msgUser) => {
+      console.log("Borcast ouvert sur message_user : ", msgUser);
+      handleNewMessage(msgUser);
     });
 
     return () => {
-      socket.off("message_serveur");
-      socket.off("user_typing_server");
+      socket.off("message_user");
     };
   }, [socket]);
+
+  useEffect(() => {
+    if (!selectedChannel) return;
+
+    async function loadHistory() {
+      try {
+        const response = await fetcher({
+          url: `channels/${selectedChannel}/messages`,
+          method: "GET",
+        });
+        setMessages((prev) => ({
+          ...prev,
+          [selectedChannel]: response.data,
+        }));
+      } catch (err) {
+        console.error(
+          "Fail : Requette GET de recuperation des messages dans chatarea.jsx",
+        );
+      }
+    }
+    loadHistory();
+  }, [selectedChannel]);
+
+  // creation de la liste des user qui tape tape et n'arrete pas de taper...
+  useEffect(() => {
+    if (!socket) return;
+
+    const handleTyping = (data) => {
+      const { channelId, userName, isTyping } = data;
+
+      setTypingUsers((prev) => {
+        const currentList = prev[channelId] || [];
+
+        if (isTyping) {
+          if (!currentList.includes(userName)) {
+            return { ...prev, [channelId]: [...currentList, userName] };
+          }
+        } else {
+          // On retire l'utilisateur de la liste.
+          return {
+            ...prev,
+            [channelId]: currentList.filter((u) => u !== userName),
+          };
+        }
+        return prev;
+      });
+    };
+
+    socket.on("user_typing_server", handleTyping);
+
+    return () => {
+      socket.off("user_typing_server", handleTyping);
+    };
+  }, [socket]);
+
+  // On récupère la liste spécifique au salon actuel
+  const usersWriting = typingUsers[selectedChannel] || [];
+
+  const getTypingLabel = () => {
+    const usersWriting = typingUsers[selectedChannel] || [];
+    if (usersWriting.length === 0) return null;
+    if (usersWriting.length === 1)
+      return `${usersWriting[0]} est en train d'écrire...`;
+    if (usersWriting.length === 2)
+      return `${usersWriting[0]} et ${usersWriting[1]} écrivent...`;
+    return "Au moins 3 personnes écrivent , ça fait beaucoup non ?";
+  };
 
   // Gérer les nouveaux messages reçus via WebSocket
   const handleNewMessage = (newMessage) => {
@@ -46,9 +114,14 @@ export default function ChatArea({ channel, selectedChannel }) {
           "Message de type text entrant dans le handleSend de chatarea.jsx",
         );
         // envoi sur la route avec controle DTO
-        await axios.post(`${apiUrl}/chat/userSend`, {
-          text: messageData.content.trim(),
-          channelId: selectedChannel,
+
+        console.log(messageData);
+        await fetcher({
+          url: `channels/${selectedChannel}/messages`,
+          method: "POST",
+          data: {
+            content: messageData.content.trim(),
+          },
         });
       } else if (messageData.type === "audio") {
         console.log("Message entrant en audio");
@@ -75,10 +148,10 @@ export default function ChatArea({ channel, selectedChannel }) {
         </div>
         <div className="chat-header-right">
           <button className="header-btn">
-            <Search size={20} />
+            <Users size={20} strokeWidth={2} />
           </button>
           <button className="header-btn">
-            <Users size={20} />
+            <EllipsisVertical size={20} strokeWidth={2} />
           </button>
         </div>
       </div>
@@ -86,8 +159,26 @@ export default function ChatArea({ channel, selectedChannel }) {
       {/* Liste des messages */}
       <MessageList messages={currentMessages} />
 
+      {/* Zone de notification de frappe */}
+      <div className="typing-indicator-container">
+        {usersWriting.length > 0 && (
+          <div className="typing-indicator">
+            <div className="typing-dots">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+            <span className="typing-text">{getTypingLabel()}</span>
+          </div>
+        )}
+      </div>
+
       {/* Zone de saisie */}
-      <MessageInput channelName={channel?.name} onSendMessage={handleSend} />
+      <MessageInput
+        channelName={channel?.name}
+        selectedChannel={selectedChannel}
+        onSendMessage={handleSend}
+      />
     </div>
   );
 }
