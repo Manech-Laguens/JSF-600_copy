@@ -41,14 +41,19 @@ export class ChannelMessagesController {
   @Get()
   async findAll(
     @Param('channelId') channelId: string,
-    @Request() req,
-    @Query() query: any, // Pour la pagination et les filtres
+    @Query('limit') limit?: string,
+    @Query('before') limMessageID?: string,
+    //Extrait les paramÃ¨tres de requÃªte (query string)
+    //Exemple : pour /users?role=admin, rÃ©cupÃ¨re role=admin
+    @Request() req?,
   ) {
     const userId = req.user?.userId.toString();
+    const limitNum = limit ? parseInt(limit, 10) : 50;
     return await this.messagesService.findAllByChannel(
       channelId,
       userId,
-      query,
+      limitNum,
+      limMessageID,
     );
   }
 }

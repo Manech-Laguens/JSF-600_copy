@@ -188,11 +188,59 @@ export class MessagesService {
     };
   }
 
-  async findAllByChannel(channelId: string, userId: string, query?: any) {
+  async findAllByChannel(
+    channelId: string,
+    userId: string,
+    limit = 50,
+    limMessageID?: string,
+  ) {
     console.log('Service FindAllMessages (messages.service)');
-    return {
-      message: 'Message supprimé avec succès',
-    };
+
+    // LES VÉRIFICATIONS
+    this.userIdValid(userId);
+    this.channelIdValid(channelId);
+    const channel = await this.getChannel(channelId);
+    const server = await this.getServer(channel.serverId.toString());
+    this.userIsMember(server, userId);
+
+    // OPTION 1 : Utiliser channel.messageIds avec populate (PLUS SIMPLE)
+
+    // Si limMessageID est fourni, trouver son index dans le tableau
+    let startIndex = 0;
+    if (limMessageID && Types.ObjectId.isValid(limMessageID)) {
+      const messageIndex = channel.messageIds.findIndex(
+        (id) => id.toString() === limMessageID,
+      );
+      if (messageIndex !== -1) {
+        // Commencer juste après ce message
+        startIndex = messageIndex + 1;
+      }
+    }
+
+    // Récupérer le channel avec les messages populés
+    const populatedChannel = await channel.populate({
+      path: 'messageIds',
+      populate: {
+        path: 'authorId',
+        select: 'username name status',
+      },
+      options: {
+        // Trier par date (plus ancien en premier)
+        sort: { createdAt: 1 },
+      },
+    });
+
+    // Extraire les messages du channel
+    let messages = populatedChannel.messageIds || [];
+
+    // Pagination manuelle : prendre les X messages à partir de startIndex
+    const paginatedMessages = messages.slice(startIndex, startIndex + limit);
+
+    console.log(
+      `✅ Récupéré ${paginatedMessages.length} messages du channel ${channelId}`,
+    );
+
+    return paginatedMessages;
   }
 
   async remove(messageId: string, userId: string) {
