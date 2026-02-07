@@ -306,6 +306,12 @@ export class ServerService {
       throw new BadRequestException("Vous n'êtes pas membre de ce serveur");
     }
 
+    if (server.ownerId.toString() === userId) {
+      throw new ForbiddenException(
+        'Transférez la propriété du serveur avant de le quitter',
+      );
+    }
+
     server.members = server.members.filter(
       (member) => member.userId.toString() !== userId,
     );
@@ -315,7 +321,7 @@ export class ServerService {
       $pull: { serverIds: new Types.ObjectId(serverId) },
     });
 
-    console.log(`✅ User ${userId} retiré du serveur ${serverId}`);
+    console.log(`User ${userId} retiré du serveur ${serverId}`);
 
     return {
       message: 'Vous avez quitté le serveur avec succès',
