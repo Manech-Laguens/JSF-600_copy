@@ -118,12 +118,3 @@
 .server-item-wrapper:hover .server-tooltip {
   opacity: 1;
 }
-
-.PopUp {
-  position: absolute;
-  top: 50vh;
-  height: 100px;
-  width: 100px;
-  background: rgb(0, 0, 0);
-  left: 50vw;
-}

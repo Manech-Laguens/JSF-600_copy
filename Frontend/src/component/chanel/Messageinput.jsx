@@ -47,7 +47,7 @@ export default function MessageInput({ channelName, onSendMessage }) {
       socket?.emit("user_typing", { userName: "Utilisateur", isTyping: false });
     }
   };
-
+  // pour le istyping
   const handleInputChange = (e) => {
     const textValue = e.target.value;
     setMessageUser(textValue);

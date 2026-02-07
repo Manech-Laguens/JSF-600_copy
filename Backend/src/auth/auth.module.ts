@@ -14,6 +14,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
     MongooseModule.forFeature([{ name: User.name, schema: UserSchema }]),
     PassportModule,
     JwtModule.register({
+      global: true,
       secret: 'ceciestlesecret',
       signOptions: { expiresIn: '7d' },
     }),

@@ -1,0 +1,61 @@
+.popup-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.7);
+  z-index: 9999;
+}
+
+.popup {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-color: #313338;
+  padding: 20px;
+  border-radius: 8px;
+  z-index: 10000;
+  min-width: 300px;
+}
+
+.popup-title {
+  margin: 0 0 16px 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #f2f3f5;
+}
+
+.popup-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.popup input {
+  background-color: #1e1f22;
+  border: none;
+  border-radius: 4px;
+  padding: 10px;
+  color: white;
+  width: 100%;
+}
+
+.popup button {
+  background-color: #5865f2;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 10px 20px;
+  width: 100%;
+}
+
+.popup button:hover {
+  background-color: #4752c4;
+}
+
+.popup button:disabled {
+  background-color: #4752c4;
+  opacity: 0.5;
+}

@@ -60,7 +60,7 @@ export default function ChannelList({
 
   const handleStatusChange = (newStatus) => {
     onStatusChange(newStatus);
-    setIsStatus(newStatus);
+    // setIsStatus(newStatus); // undefined
     setShowStatusMenu(false);
   };
 
@@ -76,9 +76,9 @@ export default function ChannelList({
       <div className="channel-list-content">
         {channels.map((channel) => (
           <div
-            key={channel.id}
-            className={`channel-item ${selectedChannel === channel.id ? "active" : ""}`}
-            onClick={() => onChannelChange(channel.id)}
+            key={channel._id}
+            className={`channel-item ${selectedChannel === channel._id ? "active" : ""}`}
+            onClick={() => onChannelChange(channel._id)}
           >
             <Hash size={20} strokeWidth={2} />
             <span>{channel.name}</span>
@@ -90,7 +90,7 @@ export default function ChannelList({
       <div className="user-profile">
         <div className="user-info">
           <div className="user-avatar-wrapper">
-            <div className="user-avatar">😊</div>
+            <div className="user-avatar">:(</div>
             <div
               className={`user-status ${getStatusColor(currentUserStatus)}`}
               onClick={() => setShowStatusMenu(!showStatusMenu)}

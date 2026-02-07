@@ -37,7 +37,7 @@ export default function ChatPage() {
 
     try {
       // envoie du message utilisateur vers le serveur
-      await fetcher("/chat/userSend", { data, method: "POST" });
+      await fetcher("/chat/userSend", { data: data, method: "POST" });
 
       // on efface la barre de saisi pour le message
       setMessagesUser("");

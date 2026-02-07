@@ -3,27 +3,51 @@ import { Hash, Search, Users } from "lucide-react";
 import MessageList from "./Messagelist";
 import MessageInput from "./Messageinput";
 import "./ChatArea.css";
-import { SocketProvider } from "../../context/socketContext";
+import { SocketProvider, useSocket } from "../../context/socketContext";
 import axios from "axios";
+import { fetcher } from "../../lib/axios";
 
 export default function ChatArea({ channel, selectedChannel }) {
   const [messages, setMessages] = useState({});
-  const [socket, setSocket] = useState(null);
+  const { socket } = useSocket();
   const apiUrl = import.meta.env.VITE_API_URL;
 
   // on active le websocket pour les messages des autres utilisateur envoyé par le serveur
   useEffect(() => {
     if (!socket) return;
 
-    socket.on("message_serveur", (msgServer) => {
-      handleNewMessage(msgServer);
+    socket.on("message_user", (msgUser) => {
+      console.log("Borcast ouvert sur message_user : ", msgUser);
+      handleNewMessage(msgUser);
     });
 
     return () => {
-      socket.off("message_serveur");
+      socket.off("message_user");
       socket.off("user_typing_server");
     };
   }, [socket]);
+
+  useEffect(() => {
+    if (!selectedChannel) return;
+
+    async function loadHistory() {
+      try {
+        const response = await fetcher({
+          url: `channels/${selectedChannel}/messages`,
+          method: "GET",
+        });
+        setMessages((prev) => ({
+          ...prev,
+          [selectedChannel]: response.data,
+        }));
+      } catch (err) {
+        console.err(
+          "Fail : Requette GET de recuperation des messages dans chatarea.jsx",
+        );
+      }
+    }
+    loadHistory();
+  }, [selectedChannel]);
 
   // Gérer les nouveaux messages reçus via WebSocket
   const handleNewMessage = (newMessage) => {
@@ -46,9 +70,14 @@ export default function ChatArea({ channel, selectedChannel }) {
           "Message de type text entrant dans le handleSend de chatarea.jsx",
         );
         // envoi sur la route avec controle DTO
-        await axios.post(`${apiUrl}/chat/userSend`, {
-          text: messageData.content.trim(),
-          channelId: selectedChannel,
+
+        console.log(messageData);
+        await fetcher({
+          url: `channels/${selectedChannel}/messages`,
+          method: "POST",
+          data: {
+            content: messageData.content.trim(),
+          },
         });
       } else if (messageData.type === "audio") {
         console.log("Message entrant en audio");

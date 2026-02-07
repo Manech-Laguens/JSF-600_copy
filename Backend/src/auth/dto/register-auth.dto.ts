@@ -28,7 +28,7 @@ export class RegisterAuthDto {
   @Length(1, 255)
   password: string;
 
-  //@IsString()
-  //@Length(1, 255)
-  //confirmPassword: string;
+  @IsString()
+  @Length(1, 255)
+  confirmPassword: string;
 }

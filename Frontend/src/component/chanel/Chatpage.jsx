@@ -2,10 +2,11 @@ import { useState, useEffect } from "react";
 import ServerList from "./Serverlist";
 import ChannelList from "./Channellist";
 import ChatArea from "./Chatarea";
-import MemberList from "./Messagelist";
+import MemberList from "./Memberlist";
 import "./ChatPage.css";
 import { Socket } from "socket.io-client";
 import { useSocket } from "../../context/socketContext";
+import { fetcher } from "../../lib/axios";
 
 //  demo pour l'exemple
 const MOCK_SERVERS = [
@@ -40,26 +41,45 @@ const MOCK_USERS = [
 ];
 
 export default function ChatPage() {
-  const [selectedServer, setSelectedServer] = useState(1);
-  const [selectedChannel, setSelectedChannel] = useState(1);
+  // par defaut on met l utilisateur sur le Server1
+  const [selectedServer, setSelectedServer] = useState("");
+  const [selectedChannel, setSelectedChannel] = useState(null);
   // a supprimer un fois la connexion faite
   const [servers, setServers] = useState(MOCK_SERVERS);
-  const [channels, setChannels] = useState(MOCK_CHANNELS);
+  const [channels, setChannels] = useState([]);
   const [users, setUsers] = useState(MOCK_USERS);
   //"###############################################
 
   const [currentUserStatus, setCurrentUserStatus] = useState("online");
   const { idChannel, setIdChannel, setIdServer } = useSocket();
+  //#####################################################################################
 
   // Charger les channels quand le serveur change
   useEffect(() => {
-    if (selectedServer) {
-      const firstChannel = channels[selectedServer]?.[0];
-      if (firstChannel) {
-        setSelectedChannel(firstChannel.id);
+    if (!selectedServer) return;
+
+    async function fetcherchannels() {
+      try {
+        const response = await fetcher({
+          url: `/servers/${selectedServer}/channels`,
+          method: "GET",
+        });
+
+        const data = response.data;
+        setChannels(data);
+
+        if (data) {
+          const firstChannelId = data[0]._id;
+          setIdChannel(firstChannelId);
+          setSelectedChannel(firstChannelId);
+        }
+      } catch (err) {
+        console.error("Erreur au chargement des channels");
       }
     }
-  }, [selectedServer, channels]);
+
+    fetcherchannels();
+  }, [selectedServer]);
 
   const handleServerChange = (serverId) => {
     setSelectedServer(serverId);
@@ -75,19 +95,22 @@ export default function ChatPage() {
     setCurrentUserStatus(newStatus);
   };
 
-  const currentServerName = servers.find((s) => s.id === selectedServer)?.name;
-  const currentChannels = channels[selectedServer] || [];
-  const currentChannel = currentChannels.find((c) => c.id === selectedChannel);
+  const currentChannels = Array.isArray(channels) ? channels : [];
+  const currentServerName =
+    servers.find((s) => (s._id || s.id) === selectedServer)?.name || "Serveur";
+  const currentChannel = currentChannels.find((c) => c._id === selectedChannel);
 
   return (
     <div className="chat-page">
       <ServerList
+        // doublon mais a concserver pour la suite
         servers={servers}
         selectedServer={selectedServer}
         onServerChange={handleServerChange}
       />
 
       <ChannelList
+        // doublon mais a concserver pour la suite
         serverName={currentServerName}
         channels={currentChannels}
         selectedChannel={selectedChannel}

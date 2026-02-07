@@ -3,6 +3,7 @@ import "./ServerList.css";
 import { useChrono } from "../../hooks/chronoHook";
 import { fetcher } from "../../lib/axios";
 import { useState, useRef, useEffect } from "react";
+import Popup from "./Popup";
 import { Socket } from "socket.io-client";
 import { useSocket } from "../../context/socketContext";
 
@@ -12,35 +13,100 @@ export default function ServerList({
   onServerChange,
 }) {
   // const Usestate pour l'info creation
-  const [nameServer, setNameSever] = useState("");
-  const [descriptionServer, setDescritptionServer] = useState("");
-  const { idChannel, setIdChannel } = useSocket();
-
-  async function handleAddServer(e) {
-    e.preventDefault();
-    const data = {
-      nameServer: nameServer,
-      description: descriptionServer,
-    };
-    await fetcher({ url: "/servers", method: "POST", data });
-  }
+  const { idChannel, setIdChannel } = useSocket("");
+  const [serverList, setServerList] = useState([]);
   const [popupIsOpen, setPopupIsOpen] = useState(false);
-  const [joinServerCode, setServerCode] = useState("");
-  const popupRef = useRef(null);
+  const [createPopupOpen, setCreatePopupOpen] = useState(false);
+  const [joinServerCode, setJoinServerCode] = useState("");
+  const [serverDescription, setServerDescription] = useState("");
+  const [serverName, setServerName] = useState("");
 
-  function handleJoinServer() {}
+  async function handleCreateServer(e) {
+    e.preventDefault();
+    if (!serverName.trim() || !serverDescription.trim()) return;
 
+    const data = {
+      nameServer: serverName,
+      description: serverDescription,
+    };
+
+    console.log("Nom: ", serverName, "Description: ", serverDescription);
+
+    await fetcher({ url: "/servers", method: "POST", data: data });
+
+    handleCreatePopupChange(false);
+  }
+
+  async function handleJoinServer(e) {
+    e.preventDefault();
+    if (!joinServerCode.trim()) return;
+    const data = {
+      inviteCode: joinServerCode,
+    };
+
+    await fetcher({
+      url: `/servers/${joinServerCode}/join`,
+      method: "POST",
+      data: data,
+    });
+
+    handlePopUpChange(false);
+  }
+
+  function handleCreatePopupChange(isOpen) {
+    setCreatePopupOpen(isOpen);
+    if (!isOpen) {
+      setServerName("");
+      setServerDescription("");
+    }
+  }
+
+  //useEffect pour la recuperation des serveurs de l utilisateur
   useEffect(() => {
-    function handleClickOutside(e) {
-      if (popupRef.current && !popupRef.current.contains(e.target)) {
-        setPopupIsOpen(false);
-      }
-      if (setPopupIsOpen == false) {
+    async function fetchServers() {
+      try {
+        const response = await fetcher({ url: "/servers", method: "GET" });
+        setServerList(response.data);
+        try {
+          console.log(response._id);
+        } catch (err) {
+          console.error(
+            "Pas de id pour le serveur reçus depuis serverlist.jsx",
+          );
+        }
+      } catch (err) {
+        console.error(
+          "Erreur recuperation des serveurs depuis serverlist.jsx :",
+          err,
+        );
       }
     }
+    fetchServers();
+  }, []);
+  function handlePopUpChange(isOpen) {
+    setPopupIsOpen(isOpen);
+    if (!isOpen) {
+      setJoinServerCode("");
+    }
+  }
 
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+  // document.addEventListener("mousedown", handleClickOutside);
+  // return () => document.removeEventListener("mousedown", handleClickOutside);
+
+  // useEffect pour la recuperation des serveurs de l utilisateur
+  useEffect(() => {
+    async function fetchServers() {
+      try {
+        const response = await fetcher({ url: "/servers", method: "GET" });
+        setServerList(response.data);
+      } catch (err) {
+        console.error(
+          "Erreur recuperation des serveurs depuis serverlist.jsx :",
+          err,
+        );
+      }
+    }
+    fetchServers();
   }, []);
 
   return (
@@ -56,52 +122,102 @@ export default function ServerList({
       <div className="server-separator"></div>
 
       {/* Liste des serveurs  la lisaion */}
-      {servers.map((server) => (
-        <div key={server.id} className="server-item-wrapper">
-          <div
-            className={`server-item ${selectedServer === server.id ? "active" : ""}`}
-            onClick={() => onServerChange(server.id)}
-          >
-            {/* {server.icon} */}
+      {serverList
+        .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt))
+        .map((server) => (
+          <div key={server._id} className="server-item-wrapper">
+            <div
+              className={`server-item ${selectedServer === server._id ? "active" : ""}`}
+              onClick={() => onServerChange(server._id)}
+            >
+              {/* Les 2 1er lettres du nom du serveur */}
+              {server.nameServer?.substring(0, 2).toUpperCase()}
+            </div>
+
+            <div
+              className={`server-indicator ${selectedServer === server._id ? "active" : ""}`}
+            ></div>
+
+            <div className="server-tooltip">{server.name}</div>
           </div>
+        ))}
 
-          <div
-            className={`server-indicator ${selectedServer === server.id ? "active" : ""}`}
-          ></div>
-
-          <div className="server-tooltip">{server.name}</div>
-        </div>
-      ))}
-
-      {/* Bouton Ajouter serveur on verra pour le icons par defaut ou autre  */}
-      <div className="server-item-wrapper">
-        <div className="server-item server-add" onClick={handleAddServer}>
+      {/* creer serveur */}
+      <div
+        className="server-item-wrapper"
+        onClick={() => !createPopupOpen && handleCreatePopupChange(true)}
+        style={{ pointerEvents: createPopupOpen ? "none" : "auto" }}
+      >
+        <div
+          className={`server-item server-add ${createPopupOpen ? "disabled" : ""}`}
+        >
           <Plus size={24} strokeWidth={2.5} />
           <div className="server-tooltip">Créer un serveur</div>
         </div>
       </div>
 
-      {/* Bouton rejoindre un serveur */}
-      <div className="server-item-wrapper" onClick={() => setPopupIsOpen(true)}>
-        <div className="server-item server-join">
+      {/* rejoindre un serveur */}
+      <div
+        className="server-item-wrapper"
+        onClick={() => !popupIsOpen && handlePopUpChange(true)}
+        style={{ pointerEvents: popupIsOpen ? "none" : "auto" }}
+      >
+        <div
+          className={`server-item server-join ${popupIsOpen ? "disabled" : ""}`}
+        >
           <ArrowBigRightDash size={24} strokeWidth={2.5} />
           <div className="server-tooltip">Rejoindre un serveur</div>
         </div>
       </div>
 
-      {popupIsOpen && (
-        <div className="PopUp" ref={popupRef}>
+      {/* Popup rejoindre serv */}
+      <Popup
+        isOpen={popupIsOpen}
+        onClose={() => handlePopUpChange(false)}
+        title="Rejoindre un serveur"
+      >
+        <form onSubmit={handleJoinServer}>
           <input
             type="text"
             value={joinServerCode}
-            placeholder="code du serveur"
-            onChange={(e) => setServerCode(e.target.value)}
-          ></input>
-          <button type="button" onClick={handleJoinServer}>
-            Entrer
+            placeholder="Code du serveur"
+            onChange={(e) => setJoinServerCode(e.target.value)}
+            autoFocus
+          />
+          <button type="submit" disabled={!joinServerCode.trim()}>
+            Rejoindre
           </button>
-        </div>
-      )}
+        </form>
+      </Popup>
+
+      {/* Popup Creer serveur */}
+      <Popup
+        isOpen={createPopupOpen}
+        onClose={() => handleCreatePopupChange(false)}
+        title="Créer un serveur"
+      >
+        <form onSubmit={handleCreateServer}>
+          <input
+            type="text"
+            value={serverName}
+            placeholder="Nome du serveur"
+            onChange={(e) => setServerName(e.target.value)}
+            autoFocus // permet de remplir directement sans avoir a cliquer dessus
+          />
+          <textarea
+            value={serverDescription}
+            placeholder="Description du serveur"
+            onChange={(e) => setServerDescription(e.target.value)}
+            rows={4}
+          />
+          <button
+            type="submit"
+            disabled={!serverName.trim() || !serverDescription.trim()}
+          >
+            Créer
+          </button>
+        </form>
+      </Popup>
     </div>
   );
 }
