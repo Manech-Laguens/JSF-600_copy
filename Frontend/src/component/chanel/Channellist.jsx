@@ -90,7 +90,7 @@ export default function ChannelList({
       <div className="user-profile">
         <div className="user-info">
           <div className="user-avatar-wrapper">
-            <div className="user-avatar">😊</div>
+            <div className="user-avatar">:(</div>
             <div
               className={`user-status ${getStatusColor(currentUserStatus)}`}
               onClick={() => setShowStatusMenu(!showStatusMenu)}

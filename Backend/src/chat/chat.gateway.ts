@@ -11,7 +11,7 @@ import { Server, Socket } from 'socket.io';
 @WebSocketGateway({
   cors: {
     origin: 'http://localhost:5173',
-    withCredentials: true
+    withCredentials: true,
   },
 })
 export class ChatGateway {
@@ -19,18 +19,19 @@ export class ChatGateway {
   server: Server;
 
   @SubscribeMessage('message_serveur')
-  handleMessage(@MessageBody() data: { channelId: string; text: string; userName: string },
-  @ConnectedSocket() client: Socket,
-) {
-  const messageToBroadcast = {
-    ...data,
-    senderId: client.id,
-    timestamp: new Date(),
-  };
+  handleMessage(
+    @MessageBody() data: { channelId: string; text: string; userName: string },
+    @ConnectedSocket() client: Socket,
+  ) {
+    const messageToBroadcast = {
+      ...data,
+      senderId: client.id,
+      timestamp: new Date(),
+    };
 
-  this.server.to(data.channelId).emit('message_serveur', messageToBroadcast);
-  console.log(`Message émis dans la room ${data.channelId}`);
-}
+    this.server.to(data.channelId).emit('message_serveur', messageToBroadcast);
+    console.log(`Message émis dans la room ${data.channelId}`);
+  }
 
   @SubscribeMessage('user_typing')
   handleTyping(

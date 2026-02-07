@@ -71,6 +71,7 @@ export default function ChatPage() {
         if (data) {
           const firstChannelId = data[0]._id;
           setIdChannel(firstChannelId);
+          setSelectedChannel(firstChannelId);
         }
       } catch (err) {
         console.error("Erreur au chargement des channels");
@@ -102,12 +103,14 @@ export default function ChatPage() {
   return (
     <div className="chat-page">
       <ServerList
+        // doublon mais a concserver pour la suite
         servers={servers}
         selectedServer={selectedServer}
         onServerChange={handleServerChange}
       />
 
       <ChannelList
+        // doublon mais a concserver pour la suite
         serverName={currentServerName}
         channels={currentChannels}
         selectedChannel={selectedChannel}

@@ -3,12 +3,13 @@ import { Hash, Search, Users } from "lucide-react";
 import MessageList from "./Messagelist";
 import MessageInput from "./Messageinput";
 import "./ChatArea.css";
-import { SocketProvider } from "../../context/socketContext";
+import { SocketProvider, useSocket } from "../../context/socketContext";
 import axios from "axios";
+import { fetcher } from "../../lib/axios";
 
 export default function ChatArea({ channel, selectedChannel }) {
   const [messages, setMessages] = useState({});
-  const [socket, setSocket] = useState(null);
+  const { socket } = useSocket();
   const apiUrl = import.meta.env.VITE_API_URL;
 
   // on active le websocket pour les messages des autres utilisateur envoyé par le serveur
@@ -24,6 +25,28 @@ export default function ChatArea({ channel, selectedChannel }) {
       socket.off("user_typing_server");
     };
   }, [socket]);
+
+  useEffect(() => {
+    if (!selectedChannel) return;
+
+    async function loadHistory() {
+      try {
+        const response = await fetcher({
+          url: `channels/${selectedChannel}/messages`,
+          method: "GET",
+        });
+        setMessages((prev) => ({
+          ...prev,
+          [selectedChannel]: response.data,
+        }));
+      } catch (err) {
+        console.err(
+          "Fail : Requette GET de recuperation des messages dans chatarea.jsx",
+        );
+      }
+    }
+    loadHistory();
+  }, [selectedChannel]);
 
   // Gérer les nouveaux messages reçus via WebSocket
   const handleNewMessage = (newMessage) => {

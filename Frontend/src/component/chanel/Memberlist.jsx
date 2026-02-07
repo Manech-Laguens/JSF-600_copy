@@ -12,36 +12,36 @@ const ROLE_PRIORITY = {
 export default function MemberList({ selectedServer }) {
   const [members, setMembers] = useState([]);
 
-  // useEffect(() => {
-  //   if (!selectedServer) return;
+  useEffect(() => {
+    if (!selectedServer) return;
 
-  //   const fetchMembers = async () => {
-  //     const response = await fetcher({
-  //       url: `/servers/${selectedServer}/members`,
-  //       method: "GET",
-  //     });
+    const fetchMembers = async () => {
+      const response = await fetcher({
+        url: `/servers/${selectedServer}/members`,
+        method: "GET",
+      });
 
-  //     const transformed = response.data
+      const transformed = response.data
 
-  //       .map((member) => ({
-  //         id: member.userId._id,
-  //         username: member.userId.username,
-  //         name: member.userId.name,
-  //         status: member.userId.status,
-  //         role: member.role,
-  //       }))
+        .map((member) => ({
+          id: member.userId._id,
+          username: member.userId.username,
+          name: member.userId.name,
+          status: member.userId.status,
+          role: member.role,
+        }))
 
-  //       .sort((a, b) => {
-  //         const roleDiff = ROLE_PRIORITY[a.role] - ROLE_PRIORITY[b.role];
-  //         if (roleDiff !== 0) return roleDiff;
-  //         return a.username.localeCompare(b.username);
-  //       }); // d'abord le role puis le nom
+        .sort((a, b) => {
+          const roleDiff = ROLE_PRIORITY[a.role] - ROLE_PRIORITY[b.role];
+          if (roleDiff !== 0) return roleDiff;
+          return a.username.localeCompare(b.username);
+        }); // d'abord le role puis le nom
 
-  //     setMembers(transformed);
-  //   };
+      setMembers(transformed);
+    };
 
-  //   fetchMembers();
-  // }, [selectedServer]);
+    fetchMembers();
+  }, [selectedServer]);
 
   const getStatusClass = (status) => {
     switch (status) {
