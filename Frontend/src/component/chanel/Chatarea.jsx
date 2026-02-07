@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Hash, Search, Users } from "lucide-react";
+import { Hash, Users, EllipsisVertical } from "lucide-react";
 import MessageList from "./Messagelist";
 import MessageInput from "./Messageinput";
 import "./ChatArea.css";
@@ -104,10 +104,10 @@ export default function ChatArea({ channel, selectedChannel }) {
         </div>
         <div className="chat-header-right">
           <button className="header-btn">
-            <Search size={20} />
+            <Users size={20} strokeWidth={2} />
           </button>
           <button className="header-btn">
-            <Users size={20} />
+            <EllipsisVertical size={20} strokeWidth={2} />
           </button>
         </div>
       </div>
