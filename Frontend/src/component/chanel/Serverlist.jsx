@@ -34,6 +34,8 @@ export default function ServerList({
 
     await fetcher({ url: "/servers", method: "POST", data: data });
 
+    loadServers();
+
     handleCreatePopupChange(false);
   }
 
@@ -49,6 +51,8 @@ export default function ServerList({
       method: "POST",
       data: data,
     });
+
+    loadServers();
 
     handlePopUpChange(false);
   }
@@ -83,6 +87,12 @@ export default function ServerList({
     }
     fetchServers();
   }, []);
+
+  async function loadServers() {
+    const response = await fetcher({ url: "/servers", method: "GET" });
+    setServerList(response.data);
+  }
+
   function handlePopUpChange(isOpen) {
     setPopupIsOpen(isOpen);
     if (!isOpen) {
