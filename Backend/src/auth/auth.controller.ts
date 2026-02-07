@@ -24,11 +24,13 @@ export class AuthController {
   //myUsersService: UsersService = nom de la variable : type --> on initialise ici
 
   //@Body() -> Extrait le corps (body) de la requête HTTP
+  // ✓ POST /auth/signup - Create a new user account
   @Post('register')
   async register(@Body() registerAuthDto: RegisterAuthDto) {
     return await this.authService.register(registerAuthDto);
   }
 
+  //✓ POST /auth/login - Authenticate and get tokens
   @Post('login')
   async login(
     @Body() loginAuthDto: LoginAuthDto,
@@ -45,9 +47,14 @@ export class AuthController {
   }
 
   //@Param() -> Extrait les paramètres d'URL
+  // ✓ POST /auth/logout - Invalidate tokens
   @Post('logout')
-  async logout(@Param('id') id: string) {
-    return this.authService.logout(id);
+  @UseGuards(JwtAuthGuard)
+  async logout(@Res({ passthrough: true }) res: Response, @Request() req?) {
+    const userId = req.user?.userId.toString();
+    await this.authService.logout(userId);
+    res.clearCookie('jwt');
+    return 'Succes';
   }
 
   @Get()
@@ -59,11 +66,6 @@ export class AuthController {
   async findOne(@Param('id') id: string, @Param('test') test: string) {
     return this.authService.findOne(id);
   }
-
-  //@Patch(':id')
-  //update(@Param('id') id: string, @Body() updateAuthDto) {
-  //  return this.authService.update(+id, updateAuthDto);
-  //}
 
   @Patch(':id/status')
   async updateStatus(@Param('id') id: string, @Body('status') status: string) {
@@ -80,7 +82,7 @@ export class AuthController {
 @UseGuards(JwtAuthGuard)
 export class getController {
   constructor(private readonly authService: AuthService) {}
-
+  // GET /me - Get current user information
   @Get('me')
   async getMe(@Request() req) {
     const userId = req.user?.userId;

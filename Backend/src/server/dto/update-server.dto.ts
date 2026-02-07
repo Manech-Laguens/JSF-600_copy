@@ -30,5 +30,5 @@ export class JoinServerDto {
 export class UpdateMemberRoleDto {
   @IsString()
   @IsNotEmpty({ message: 'Le rôle est requis' })
-  role: 'admin' | 'member';
+  role: 'admin' | 'member' | 'owner';
 }
