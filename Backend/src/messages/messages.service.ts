@@ -32,22 +32,23 @@ export class MessagesService {
   // on remplace le mots par des *** si match avec x * sur la longueur du mot
   private banWords: string[] = [];
 
-  //onModuleInit() {
-  //  try {
-  //    const filePath = path.resolve(process.cwd(), 'Mots_Vilain.txt');
-  //    const content = fs.readFileSync(filePath, 'utf-8');
-  //    this.banWords = content
-  //      .split('\n')
-  //      .map((word) => word.trim())
-  //      .filter((word) => word.length > 0);
-  //    console.log('Dans fonction banword de channel service');
-  //  } catch (err) {
-  //    console.error('❌ Erreur lors du chargement des mots interdits:', err);
-  //    throw new InternalServerErrorException(
-  //      'Erreur lors du chargement des mots interdits',
-  //    );
-  //  }
-  //}
+  onModuleInit() {
+    try {
+      const filePath = path.resolve(
+        process.cwd(),
+        './src/messages/Mots_Vilain.txt',
+      );
+      const content = fs.readFileSync(filePath, 'utf-8');
+      this.banWords = content
+        .split('\n') //separer par ligne
+        .map((word) => word.trim()) // enlever les espaces
+        .filter((word) => word.length > 0); // enlever les lignes vides
+      console.log('Dans fonction banword de channel service');
+    } catch (err) {
+      console.error('Erreur lors du chargement des mots interdits:', err);
+      this.banWords = [];
+    }
+  }
 
   private filterBadWords(text: string): string {
     let filterText = text;
@@ -149,11 +150,9 @@ export class MessagesService {
 
   private userIsAuthor(message: MessageDocument, userId: string) {
     if (message.authorId.toString() !== userId) {
-      throw new ForbiddenException(
-        'Vous ne pouvez modifier que vos propres messages',
-      );
+      return false;
     }
-    console.log("Vous êtes bien l'auteur du message");
+    return true;
   }
 
   //################# Les Requettes #################
@@ -167,9 +166,11 @@ export class MessagesService {
     const server = await this.getServer(channel.serverId.toString());
     this.userIsMember(server, userId);
 
+    const filteredContent = this.filterBadWords(createMessageDto.content);
+
     // CRÉER LE MESSAGE
     const newMessage = new this.messageModel({
-      content: createMessageDto.content,
+      content: filteredContent,
       authorId: new Types.ObjectId(userId),
       channelId: new Types.ObjectId(channelId),
       serverId: channel.serverId,
@@ -248,10 +249,11 @@ export class MessagesService {
     this.userIdValid(userId);
     this.messageIdValid(messageId);
     const message = await this.getMessage(messageId);
+    this.serverIdValid(message.serverId.toString());
     const server = await this.getServer(message.serverId.toString());
 
     // Permissions :
-    const isAuthor = message.authorId.toString() === userId;
+    const isAuthor = this.userIsAuthor(message, userId);
     const hasAdminPerms = this.hasAdminPermission(server, userId);
 
     if (!isAuthor && !hasAdminPerms) {
