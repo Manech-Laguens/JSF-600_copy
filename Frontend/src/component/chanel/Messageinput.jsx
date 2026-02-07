@@ -180,9 +180,11 @@ export default function MessageInput({
             >
               <MicIcon size={20} />
             </button>
+            {/* 
             <button type="button" className="action-btn">
               <Paperclip size={20} />
             </button>
+             */}
             <button type="button" className="action-btn">
               <Smile size={20} />
             </button>

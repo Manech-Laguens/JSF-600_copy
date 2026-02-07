@@ -1,12 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import {
-  Hash,
-  ChevronDown,
-  Mic,
-  Headphones,
-  Settings,
-  Circle,
-} from "lucide-react";
+import { Hash, ChevronDown, LogOut, Circle } from "lucide-react";
 import "./ChannelList.css";
 import { useSocket } from "../../context/socketContext";
 
@@ -108,13 +101,7 @@ export default function ChannelList({
 
         <div className="user-controls">
           <button className="control-btn">
-            <Mic size={18} />
-          </button>
-          <button className="control-btn">
-            <Headphones size={18} />
-          </button>
-          <button className="control-btn">
-            <Settings size={18} />
+            <LogOut size={18} />
           </button>
         </div>
       </div>
