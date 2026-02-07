@@ -7,6 +7,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config'; // <-- utilise dot
 import { ServerModule } from './server/server.module';
 import { ChannelsModule } from './channels/channels.module';
 import { AuthModule } from './auth/auth.module';
+import { MessagesModule } from './messages/messages.module';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { AuthModule } from './auth/auth.module';
     ChatModule,
     ServerModule,
     ChannelsModule,
+    MessagesModule,
   ],
   controllers: [AppController],
   providers: [AppService],
