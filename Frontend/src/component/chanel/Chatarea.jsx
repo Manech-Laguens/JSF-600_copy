@@ -116,7 +116,11 @@ export default function ChatArea({ channel, selectedChannel }) {
       <MessageList messages={currentMessages} />
 
       {/* Zone de saisie */}
-      <MessageInput channelName={channel?.name} onSendMessage={handleSend} />
+      <MessageInput
+        channelName={channel?.name}
+        selectedChannel={selectedChannel}
+        onSendMessage={handleSend}
+      />
     </div>
   );
 }

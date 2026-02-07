@@ -35,12 +35,15 @@ export class ChatGateway {
 
   @SubscribeMessage('user_typing')
   handleTyping(
-    @MessageBody() data: { userName: string; isTyping: boolean },
+    @MessageBody()
+    data: { channelId: string; userName: string; isTyping: boolean },
     @ConnectedSocket() client: Socket,
   ) {
     // on envoie que au autre pas sa soit meme ( voir pour mettre les chanel en dynamque ou dans le context)
-    client.broadcast.emit('user_typing_server', data);
-    console.log(`${data.userName} est en train d'ecrire :  ${data.isTyping}`);
+    this.server.to(data.channelId).emit('user_typing_server', data);
+    console.log(
+      `${data.userName} ecrit :  ${data.isTyping} dans le channelId : ${data.channelId}`,
+    );
   }
 
   @SubscribeMessage('update_user_status')

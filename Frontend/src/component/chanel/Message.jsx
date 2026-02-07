@@ -3,15 +3,22 @@ import "./Message.css";
 import { useChrono } from "../../hooks/chronoHook";
 
 export default function Message({ message, showAvatar }) {
-  const formatMessageDate = (date) => {
+  const authorName =
+    message.author?.username || message.authorId?.username || "Utilisateur";
+
+  const messageTimestamp = message.createdAt || message.date;
+
+  const formatMessageDate = (rawDate) => {
+    if (!rawDate) return "";
     const now = new Date();
-    const messageDate = new Date(date);
-    const diffInDays = Math.floor((now - messageDate) / (1000 * 60 * 60 * 24));
+    const messageDate = new Date(rawDate);
 
     const timeStr = messageDate.toLocaleTimeString("fr-FR", {
       hour: "2-digit",
       minute: "2-digit",
     });
+
+    const diffInDays = Math.floor((now - messageDate) / (1000 * 60 * 60 * 24));
 
     if (diffInDays === 0) {
       return `Aujourd'hui à ${timeStr}`;
@@ -23,37 +30,37 @@ export default function Message({ message, showAvatar }) {
       });
       return `${dayName.charAt(0).toUpperCase() + dayName.slice(1)} à ${timeStr}`;
     } else {
-      return (
-        messageDate.toLocaleDateString("fr-FR", {
-          day: "2-digit",
-          month: "2-digit",
-          year: "numeric",
-        }) +
-        " à " +
-        timeStr
-      );
+      return `${messageDate.toLocaleDateString("fr-FR", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+      })} à ${timeStr}`;
     }
   };
 
   return (
     <div className={`message ${showAvatar ? "with-avatar" : ""}`}>
       {showAvatar ? (
-        <div className="message-avatar">{message.avatar}</div>
+        <div className="message-avatar">
+          {message.author?.avatar || authorName.charAt(0).toUpperCase()}
+        </div>
       ) : (
         <div className="message-timestamp-hover">
-          {new Date(message.date).toLocaleTimeString("fr-FR", {
-            hour: "2-digit",
-            minute: "2-digit",
-          })}
+          {messageTimestamp
+            ? new Date(messageTimestamp).toLocaleTimeString("fr-FR", {
+                hour: "2-digit",
+                minute: "2-digit",
+              })
+            : ""}
         </div>
       )}
 
       <div className="message-content-wrapper">
         {showAvatar && (
           <div className="message-header">
-            <span className="message-username">{message.username}</span>
+            <span className="message-username">{authorName.toUpperCase()}</span>
             <span className="message-date">
-              {formatMessageDate(message.date)}
+              {formatMessageDate(messageTimestamp)}
             </span>
           </div>
         )}
