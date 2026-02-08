@@ -147,7 +147,7 @@ export default function ServerList({
               onClick={() => onServerChange(server._id)}
             >
               {/* Les 2 1er lettres du nom du serveur */}
-              {server.nameServer?.substring(0, 2).toUpperCase()}
+              {server.name?.substring(0, 2).toUpperCase()}
             </div>
 
             <div
