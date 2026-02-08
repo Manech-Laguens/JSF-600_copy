@@ -135,7 +135,7 @@ export default function ChatPage() {
         serverId={selectedServer}
       />
 
-      <MemberList users={users} />
+      <MemberList selectedServer={selectedServer} />
     </div>
   );
 }

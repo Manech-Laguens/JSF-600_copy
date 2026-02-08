@@ -13,31 +13,48 @@ export default function MemberList({ selectedServer }) {
   const [members, setMembers] = useState([]);
 
   useEffect(() => {
-    if (!selectedServer) return;
+    // controlle qu'un serveur est bien selectionné
+    if (!selectedServer) {
+      console.log("MemberList: Aucun serveur sélectionné");
+      return;
+    }
 
     const fetchMembers = async () => {
-      const response = await fetcher({
-        url: `/servers/${selectedServer}/members`,
-        method: "GET",
-      });
+      try {
+        const response = await fetcher({
+          url: `/servers/${selectedServer}/members`,
+          method: "GET",
+        });
 
-      const transformed = response.data
+        console.log("retour du GET :", response.data);
 
-        .map((member) => ({
-          id: member.userId._id,
-          username: member.userId.username,
-          name: member.userId.name,
-          status: member.userId.status,
-          role: member.role,
-        }))
+        const rawData = response.data || [];
 
-        .sort((a, b) => {
-          const roleDiff = ROLE_PRIORITY[a.role] - ROLE_PRIORITY[b.role];
-          if (roleDiff !== 0) return roleDiff;
-          return a.username.localeCompare(b.username);
-        }); // d'abord le role puis le nom
+        const transformed = rawData
+          .map((member) => {
+            return {
+              id: member.userId._id,
+              username: member.userId.username,
+              name: member.userId.name,
+              status: member.userId.status || "offline",
+              role: member.role,
+            };
+          })
+          .sort((a, b) => {
+            // trie par role
+            const priorityA = ROLE_PRIORITY[a.role] || 99;
+            const priorityB = ROLE_PRIORITY[b.role] || 99;
+            const roleDiff = priorityA - priorityB;
 
-      setMembers(transformed);
+            if (roleDiff !== 0) return roleDiff;
+            // trie par ordre alphabétique si meme role
+            return a.username.localeCompare(b.username);
+          });
+
+        setMembers(transformed);
+      } catch (err) {
+        console.error("Erreur lors de la récupération des membres:", err);
+      }
     };
 
     fetchMembers();
