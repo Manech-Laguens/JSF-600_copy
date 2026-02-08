@@ -57,6 +57,7 @@ export default function ChatPage() {
     setIdServer,
     pseudo,
     setPseudo,
+    setIdUser,
     serverList,
   } = useSocket();
   //#####################################################################################

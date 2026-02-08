@@ -381,9 +381,9 @@ export class ServerService {
     this.userIdValid(userId);
     this.serverIdValid(serverId);
     const server = await this.getServer(serverId);
-    const userAdmin = this.hasAdminPermission(server, userId);
+    const userOwner = this.userIsOwner(server, userId);
 
-    if (!userAdmin) {
+    if (!userOwner) {
       throw new ForbiddenException(
         'Seul le propriétaire peut effectuer cette action',
       );
@@ -400,10 +400,7 @@ export class ServerService {
         'Vous ne pouvez pas modifier votre propre rôle',
       );
     }
-    if (
-      updateMemberRoleDto.role === UserRole.OWNER &&
-      server.ownerId.toString() === userId
-    ) {
+    if (updateMemberRoleDto.role === 'owner') {
       // jsp pq mais meme aprés avoir passé la vérif il bug du coup j'ai du le remettre
       const user = server.members.find((m) => m.userId.toString() === userId);
       if (user) {
