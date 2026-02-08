@@ -1,11 +1,19 @@
-import { MicIcon } from "lucide-react";
+import { MicIcon, EllipsisVertical } from "lucide-react";
 import "./Message.css";
 import { useChrono } from "../../hooks/chronoHook";
 
-export default function Message({ message, showAvatar }) {
+export default function Message({
+  message,
+  showAvatar,
+  onDeleteMessage,
+  currentUserId,
+  getUserRole,
+}) {
   const authorName =
     message.author?.username || message.authorId?.username || "Utilisateur";
 
+  const authorId =
+    message.author?._id || message.authorId?._id || message.authorId || null;
   const messageTimestamp = message.createdAt || message.date;
 
   const formatMessageDate = (rawDate) => {
@@ -35,6 +43,43 @@ export default function Message({ message, showAvatar }) {
         month: "2-digit",
         year: "numeric",
       })} à ${timeStr}`;
+    }
+  };
+
+  const canDeleteMessage = () => {
+    if (!currentUserId || !getUserRole) return false;
+
+    const isAuthor = authorId === currentUserId;
+    const currentUserRole = getUserRole(currentUserId);
+    const authorRole = getUserRole(authorId);
+
+    // ses messages
+    if (currentUserRole === "member") {
+      return isAuthor;
+    }
+
+    // les siens + members + autres admins
+    if (currentUserRole === "admin") {
+      if (isAuthor) return true;
+      if (authorRole === "member" || authorRole === "admin") return true;
+      return false; // Pas les messages de l'owner
+    }
+
+    // peut delete tout
+    if (currentUserRole === "owner") {
+      return true;
+    }
+
+    return false;
+  };
+
+  const handleDelete = (e) => {
+    e.stopPropagation();
+
+    if (window.confirm("Êtes-vous sûr de vouloir supprimer ce message ?")) {
+      if (onDeleteMessage && message._id) {
+        onDeleteMessage(message._id);
+      }
     }
   };
 
@@ -86,6 +131,15 @@ export default function Message({ message, showAvatar }) {
           )}
         </div>
       </div>
+      {canDeleteMessage() && (
+        <button
+          className="delete-button"
+          onClick={handleDelete}
+          title="Supprimer le message"
+        >
+          <EllipsisVertical size={16} />
+        </button>
+      )}
     </div>
   );
 }

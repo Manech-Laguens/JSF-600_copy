@@ -4,6 +4,7 @@
   margin: 0 -16px;
   border-radius: 4px;
   transition: background-color 0.1s;
+  position: relative;
 }
 
 .message:hover {
@@ -154,4 +155,27 @@
   border-left: 8px solid white;
   border-bottom: 5px solid transparent;
   margin-left: 2px;
+}
+
+.delete-button {
+  position: absolute;
+  top: 4px;
+  right: 16px;
+  background: #2f3136;
+  border: none;
+  color: #ffffff;
+  cursor: pointer;
+  padding: 4px;
+  opacity: 0;
+  display: flex;
+  width: 24px;
+  height: 24px;
+}
+
+.message:hover .delete-button {
+  opacity: 1;
+}
+
+.delete-button:hover {
+  background-color: #ed4245;
 }

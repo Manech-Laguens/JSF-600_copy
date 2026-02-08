@@ -3,7 +3,12 @@ import Message from "./Message";
 import "./MessageList.css";
 import { useChrono } from "../../hooks/chronoHook";
 
-export default function MessageList({ messages = [] }) {
+export default function MessageList({
+  messages = [],
+  onDeleteMessage,
+  currentUserId,
+  getUserRole,
+}) {
   const messagesEndRef = useRef(null);
 
   // Auto-scroll vers le bas lors de nouveaux messages
@@ -38,6 +43,9 @@ export default function MessageList({ messages = [] }) {
             key={message._id || index}
             message={message}
             showAvatar={showAvatar}
+            onDeleteMessage={onDeleteMessage}
+            currentUserId={currentUserId}
+            getUserRole={getUserRole}
           />
         );
       })}

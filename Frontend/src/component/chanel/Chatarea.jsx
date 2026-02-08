@@ -10,11 +10,37 @@ import { fetcher } from "../../lib/axios";
 
 export default function ChatArea({ channel, selectedChannel, selectedServer }) {
   const [messages, setMessages] = useState({});
-  const { socket, typingUsers, setTypingUsers } = useSocket();
+  const { socket, typingUsers, setTypingUsers, idUser } = useSocket();
   const apiUrl = import.meta.env.VITE_API_URL;
   const [loading, setLoading] = useState(false);
   const [showInviteModal, setShowInviteModal] = useState(false);
   const [inviteCode, setInviteCode] = useState(null);
+  const [members, setMembers] = useState([]);
+
+  useEffect(() => {
+    if (!selectedServer) return;
+
+    const fetchMembers = async () => {
+      const response = await fetcher({
+        url: `/servers/${selectedServer}/members`,
+        method: "GET",
+      });
+
+      const transformed = response.data.map((member) => ({
+        id: member.userId._id,
+        role: member.role,
+      }));
+
+      setMembers(transformed);
+    };
+
+    fetchMembers();
+  }, [selectedServer]);
+
+  const getUserRole = (userId) => {
+    const member = members.find((m) => m.id === userId);
+    return member?.role || "member";
+  };
 
   // on active le websocket pour les messages des autres utilisateur envoyé par le serveur
   useEffect(() => {
@@ -27,6 +53,25 @@ export default function ChatArea({ channel, selectedChannel, selectedServer }) {
 
     return () => {
       socket.off("message_user");
+    };
+  }, [socket]);
+
+  useEffect(() => {
+    if (!socket) return;
+
+    const handleMessageDeleted = ({ messageId, channelId }) => {
+      setMessages((prev) => ({
+        ...prev,
+        [channelId]: (prev[channelId] || []).filter(
+          (msg) => msg._id !== messageId,
+        ),
+      }));
+    };
+
+    socket.on("message_deleted", handleMessageDeleted);
+
+    return () => {
+      socket.off("message_deleted", handleMessageDeleted);
     };
   }, [socket]);
 
@@ -108,6 +153,41 @@ export default function ChatArea({ channel, selectedChannel, selectedServer }) {
     }));
   };
 
+  const handleDeleteMessage = async (messageId) => {
+    try {
+      await fetcher({
+        url: `messages/${messageId}`,
+        method: "DELETE",
+      });
+
+      setMessages((prev) => ({
+        ...prev,
+        [selectedChannel]: (prev[selectedChannel] || []).filter(
+          (msg) => msg._id !== messageId,
+        ),
+      }));
+
+      console.log(`Message ${messageId} supprimé avec succès`);
+    } catch (err) {
+      console.error("Erreur lors de la suppression:", err);
+      alert("Impossible de supprimer ce message");
+
+      try {
+        const response = await fetcher({
+          url: `channels/${selectedChannel}/messages`,
+          method: "GET",
+        });
+
+        setMessages((prev) => ({
+          ...prev,
+          [selectedChannel]: response.data,
+        }));
+      } catch (reloadErr) {
+        console.error("Erreur rechargement:", reloadErr);
+      }
+    }
+  };
+
   // Envoyer un message en post ()
   async function handleSend(messageData) {
     if (!messageData || !messageData.content) return;
@@ -160,7 +240,12 @@ export default function ChatArea({ channel, selectedChannel, selectedServer }) {
       />
 
       {/* Liste des messages */}
-      <MessageList messages={currentMessages} />
+      <MessageList
+        messages={currentMessages}
+        onDeleteMessage={handleDeleteMessage}
+        currentUserId={idUser}
+        getUserRole={getUserRole}
+      />
 
       {/* Zone de notification de frappe */}
       <div className="typing-indicator-container">
