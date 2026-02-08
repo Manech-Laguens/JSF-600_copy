@@ -216,7 +216,7 @@ export default function ServerList({
           <input
             type="text"
             value={serverName}
-            placeholder="Nome du serveur"
+            placeholder="Nom du serveur"
             onChange={(e) => setServerName(e.target.value)}
             autoFocus // permet de remplir directement sans avoir a cliquer dessus
           />
