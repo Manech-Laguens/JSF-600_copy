@@ -69,7 +69,7 @@ export default function MemberList({ selectedServer }) {
             };
           })
           .sort((a, b) => {
-            // trie par role
+            // trie par role et don de rol 99 pour un classe en cas de pb avec un nouveau role en bdd
             const priorityA = ROLE_PRIORITY[a.role] || 99;
             const priorityB = ROLE_PRIORITY[b.role] || 99;
             const roleDiff = priorityA - priorityB;
