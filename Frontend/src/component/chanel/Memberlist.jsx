@@ -1,6 +1,8 @@
 import "./MemberList.css";
 import { useState, useEffect } from "react";
 import { fetcher } from "../../lib/axios";
+import { useSocket } from "../../context/socketContext";
+import { Crown } from "lucide-react";
 
 const ROLE_PRIORITY = {
   // a voir comment rendre ca dynamique plus tard
@@ -11,6 +13,7 @@ const ROLE_PRIORITY = {
 
 export default function MemberList({ selectedServer }) {
   const [members, setMembers] = useState([]);
+  const { socket } = useSocket();
 
   useEffect(() => {
     // controlle qu'un serveur est bien selectionné
@@ -60,15 +63,50 @@ export default function MemberList({ selectedServer }) {
     fetchMembers();
   }, [selectedServer]);
 
+  useEffect(() => {
+    if (!socket) return;
+
+    const handleStatusUpdate = (data) => {
+      console.log("Statut reçu pour un membre :", data);
+      setMembers((prevMembers) =>
+        prevMembers.map((member) =>
+          member.id === data.userId
+            ? { ...member, status: data.status }
+            : member,
+        ),
+      );
+    };
+
+    socket.on("user_status_updated", handleStatusUpdate);
+
+    return () => {
+      socket.off("user_status_updated", handleStatusUpdate);
+    };
+  }, [socket]);
+
   const getStatusClass = (status) => {
     switch (status) {
       case "online":
         return "member-status-online";
+      case "dnd":
+        return "member-status-dnd";
+      case "idle":
+        return "member-status-idle";
+      case "offline":
+        return "member-status-offline";
       default:
         return "member-status-offline";
     }
   };
 
+  const groupedMembers = members.reduce((accumul, member) => {
+    const role = member.role;
+    if (!accumul[role]) accumul[role] = [];
+    accumul[role].push(member);
+    return accumul;
+  }, {});
+
+  const roleOrder = ["owner", "admin", "member"];
   const onlineMembers = members.filter((u) => u.status === "online");
 
   return (
@@ -76,18 +114,51 @@ export default function MemberList({ selectedServer }) {
       <h3 className="member-list-header">
         Membres - {onlineMembers.length}/{members.length}
       </h3>
+
       <div className="member-list-content">
-        {members.map((user) => (
-          <div key={user.id} className="member-item">
-            <div className="member-avatar-wrapper">
-              <div className="member-avatar">{user.username}</div>
-              <div className={`member-status ${getStatusClass(user.status)}`}>
-                {user.status === "dnd" && <div className="dnd-line"></div>}
-              </div>
+        {roleOrder.map((role) => {
+          const usersInRole = groupedMembers[role];
+
+          if (!usersInRole || usersInRole.length === 0) return null;
+
+          return (
+            <div key={role} className="member-group">
+              <h4 className="role-category-title">
+                {role === "owner" ? "Owner" : role.toUpperCase()} —{" "}
+                {usersInRole.length}
+              </h4>
+
+              {usersInRole.map((user) => (
+                <div key={user.id} className="member-item">
+                  <div className="member-avatar-wrapper">
+                    <div className="member-avatar">
+                      {user.username.charAt(0).toUpperCase()}
+                    </div>
+                    <div
+                      className={`member-status ${getStatusClass(user.status)}`}
+                    >
+                      {user.status === "dnd" && (
+                        <div className="dnd-line"></div>
+                      )}
+                    </div>
+                  </div>
+                  <span className={`member-name role-${role}`}>
+                    {user.username}
+                  </span>
+
+                  {user.role === "owner" && (
+                    // vive le roi
+                    <Crown
+                      size={14}
+                      className="owner-icon"
+                      fill="currentColor"
+                    />
+                  )}
+                </div>
+              ))}
             </div>
-            <span className="member-name">{user.username}</span>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

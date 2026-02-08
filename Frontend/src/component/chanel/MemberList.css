@@ -126,3 +126,31 @@
 .member-list::-webkit-scrollbar-thumb:hover {
   background-color: #1a1c1f;
 }
+.role-category-title {
+  padding: 12px 8px 4px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #96989d;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.member-group {
+  margin-bottom: 10px;
+}
+
+.member-name.role-owner {
+  color: #e3c540;
+}
+
+.owner-icon {
+  margin-left: 4px;
+  color: #f1c40f; /* Couleur Or */
+  flex-shrink: 0;
+  /* Optionnel : petit effet pour que ça brille un peu */
+  filter: drop-shadow(0 0 2px rgba(241, 196, 15, 0.3));
+}
+
+.member-item:hover .owner-icon {
+  color: #ffdb4d; /* Or plus clair au survol */
+}

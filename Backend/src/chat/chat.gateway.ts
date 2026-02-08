@@ -48,19 +48,19 @@ export class ChatGateway {
 
   @SubscribeMessage('update_user_status')
   handleStatusUpdate(
-    @MessageBody() data: { status: string },
+    @MessageBody() data: { status: string; userId: string },
     @ConnectedSocket() client: Socket,
   ) {
     const status = {
-      socketId: client.id,
       status: data.status,
+      userId: data.userId,
     };
 
     // envoie du status à tous les autres
-    client.broadcast.emit('user_status_changed', status);
+    this.server.emit('user_status_updated', status);
 
     console.log(
-      `Statut mis à jour pour ${client.id} : ${data.status} dans chat.gateways`,
+      `Statut mis à jour pour ${data.userId} : ${data.status} dans chat.gateways`,
     );
   }
 

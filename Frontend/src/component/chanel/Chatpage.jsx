@@ -51,7 +51,7 @@ export default function ChatPage() {
   //"###############################################
 
   const [currentUserStatus, setCurrentUserStatus] = useState("online");
-  const { idChannel, setIdChannel, setIdServer, pseudo, setPseudo } =
+  const { idChannel, setIdChannel, setIdServer, pseudo, setPseudo, setIdUser } =
     useSocket();
   //#####################################################################################
 
@@ -86,6 +86,8 @@ export default function ChatPage() {
     async function infoUser() {
       const response = await fetcher({ url: "/me", method: "GET" });
       setPseudo(response.data.username);
+      setIdUser(response.data._id);
+
       console.log("L'utilisateur à le pseudo : ", response.data.username);
     }
     infoUser();
