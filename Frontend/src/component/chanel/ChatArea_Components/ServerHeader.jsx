@@ -23,6 +23,7 @@ export default function ServerHeader({
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [showDeleteConfirmModal, setShowDeleteConfirmModal] = useState(false);
   const [isOwner, setIsOwner] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [serverDetails, setServerDetails] = useState(null);
 
   //##############################################################
@@ -88,6 +89,8 @@ export default function ServerHeader({
   };
 
   //                # OPTIONS OWNER #
+
+  // récuperer les droits sur le server
   useEffect(() => {
     if (!selectedServer) return;
 
@@ -108,6 +111,12 @@ export default function ServerHeader({
         const currentUserId = userResponse.data._id;
         const serverOwnerId = response.data.ownerId;
         const isServerOwner = serverOwnerId === currentUserId;
+
+        const isUserAdmin =
+          response.data.members?.find((m) => m.userId === currentUserId)
+            ?.role === "admin";
+
+        setIsAdmin(isServerOwner || isUserAdmin); // Le propriétaire est aussi considéré comme
 
         setIsOwner(isServerOwner);
       } catch (err) {
@@ -147,13 +156,16 @@ export default function ServerHeader({
           <h2>{channel?.name}</h2>
         </div>
         <div className="chat-header-right">
-          <button
-            className="header-btn"
-            onClick={handleShowInviteCode}
-            disabled={loading}
-          >
-            <UserPlus size={20} strokeWidth={2} />
-          </button>
+          {/* Bouton d'invitation - visible uniquement pour les admins */}
+          {isAdmin && (
+            <button
+              className="header-btn"
+              onClick={handleShowInviteCode}
+              disabled={loading}
+            >
+              <UserPlus size={20} strokeWidth={2} />
+            </button>
+          )}
 
           {/* Dropdown réutilisable */}
           <DropdownMenu

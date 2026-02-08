@@ -1,5 +1,4 @@
 import { useState, useRef, useEffect } from "react";
-import { Hash, UserPlus, EllipsisVertical } from "lucide-react";
 import MessageList from "./Messagelist";
 import MessageInput from "./Messageinput";
 import ServerHeader from "./ChatArea_Components/ServerHeader";
