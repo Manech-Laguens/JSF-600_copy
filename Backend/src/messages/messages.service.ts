@@ -283,6 +283,8 @@ export class MessagesService {
     }
     console.log('Vous avez les permissions pour supprimer ce message');
 
+    const channelId = message.channelId.toString();
+
     //suppression du message du db de channel
     await this.channelModel.findByIdAndUpdate(message.channelId, {
       $pull: { messageIds: new Types.ObjectId(messageId) },
@@ -292,6 +294,11 @@ export class MessagesService {
     await this.messageModel.findByIdAndDelete(messageId);
 
     console.log(`Message ${messageId} supprimé par ${userId}`);
+
+    this.chatGateway.server.to(channelId).emit('message_deleted', {
+      messageId: messageId,
+      channelId: channelId,
+    });
 
     return {
       message: 'Message supprimé avec succés',
