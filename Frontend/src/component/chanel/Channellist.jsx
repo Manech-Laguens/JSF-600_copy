@@ -75,6 +75,21 @@ export default function ChannelList({
     setShowStatusMenu(false);
   };
 
+  // Fonction de déconnexion
+  const handleLogout = async () => {
+    try {
+      await fetcher({
+        url: "/auth/logout",
+        method: "POST",
+      });
+
+      // Rediriger vers la page de connexion ou rafraîchir la page
+      window.location.href = "/"; // Adapter selon votre routing
+    } catch (error) {
+      console.error("Erreur lors de la déconnexion:", error);
+    }
+  };
+
   // creation du chan
   const handleCreateChannel = async (e) => {
     e.preventDefault();
@@ -201,7 +216,7 @@ export default function ChannelList({
         </div>
 
         <div className="user-controls">
-          <button className="control-btn">
+          <button className="control-btn" onClick={handleLogout}>
             <LogOut size={18} />
           </button>
         </div>
