@@ -173,6 +173,7 @@ export default function MessageInput({
             className="message-input"
           />
           <div className="message-actions">
+            {/*
             <button
               type="button"
               onClick={handleStartRecording}
@@ -180,7 +181,6 @@ export default function MessageInput({
             >
               <MicIcon size={20} />
             </button>
-            {/* 
             <button type="button" className="action-btn">
               <Paperclip size={20} />
             </button>

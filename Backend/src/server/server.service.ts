@@ -17,6 +17,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { Server, ServerDocument, UserRole } from './server.schema';
 import { User, UserDocument } from '../auth/user.schema'; // Ajustez le chemin selon votre structure
+import { Channel, ChannelDocument } from '../channels/channels.schema';
 import { nanoid } from 'nanoid';
 
 @Injectable()
@@ -24,6 +25,7 @@ export class ServerService {
   constructor(
     @InjectModel(Server.name) private serverModel: Model<ServerDocument>,
     @InjectModel(User.name) private userModel: Model<UserDocument>,
+    @InjectModel(Channel.name) private channelModel: Model<ChannelDocument>,
   ) {}
 
   // FONCTIONS INTERMÉDIAIRES QUI SERONT UTILISÉS DANS LES REQUETTES
@@ -128,6 +130,18 @@ export class ServerService {
 
     await this.userModel.findByIdAndUpdate(userId, {
       $addToSet: { serverIds: newServer._id }, // $addToSet est une fonction de mongodb qui ajoute une valeur dans un array ssi la valeur n'est pas déjà dedans
+    });
+
+    const defaultChannel = new this.channelModel({
+      name: 'général',
+      serverId: newServer._id,
+    });
+
+    await defaultChannel.save();
+
+    // Ajouter le channel au serveur
+    await this.serverModel.findByIdAndUpdate(newServer._id, {
+      $addToSet: { channelIds: defaultChannel._id },
     });
 
     return {
@@ -336,20 +350,23 @@ export class ServerService {
       throw new BadRequestException('ID de serveur invalide');
     }
 
-    // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-    const server = await this.serverModel
-      .findById(serverId)
-      .populate('members.userId', 'username name email status');
+    const server = await this.serverModel.findById(serverId);
 
     if (!server) {
       throw new NotFoundException('Serveur non trouvé');
     }
+    console.log(server);
 
     if (!this.isMember(server, userId)) {
       throw new ForbiddenException("Vous n'êtes pas membre de ce serveur");
     }
 
-    return server.members;
+    const populatedServer = await server.populate(
+      'members.userId',
+      'username name email status',
+    );
+
+    return populatedServer.members;
   }
 
   // PUT /servers/{id}/members/:userId - Update member role

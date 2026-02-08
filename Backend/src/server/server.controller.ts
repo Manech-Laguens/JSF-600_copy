@@ -30,7 +30,7 @@ export class ServerController {
   async create(@Body() createServerDto: CreateServerDto, @Request() req) {
     // req.user?.userId = Si req.user est undefined/null → retourne undefined (pas d'erreur)
     // req.user.userId = Si req.user est undefined/null → ERREUR : "Cannot read property 'userId' of undefined"
-    //.toString() parce que les verif sont en string
+    // .toString() parce que les verif sont en string
     const userId = req.user?.userId.toString();
     return await this.serverService.create(createServerDto, userId);
   }

@@ -13,8 +13,8 @@ export default function ServerList({
   onServerChange,
 }) {
   // const Usestate pour l'info creation
-  const { idChannel, setIdChannel } = useSocket("");
-  const [serverList, setServerList] = useState([]);
+  const { serverList, setServerList } = useSocket([]);
+  // const [serverList, setServerList] = useState([]);
   const [popupIsOpen, setPopupIsOpen] = useState(false);
   const [createPopupOpen, setCreatePopupOpen] = useState(false);
   const [joinServerCode, setJoinServerCode] = useState("");
@@ -70,17 +70,23 @@ export default function ServerList({
     async function fetchServers() {
       try {
         const response = await fetcher({ url: "/servers", method: "GET" });
-        setServerList(response.data);
-        try {
-          console.log(response._id);
-        } catch (err) {
-          console.error(
-            "Pas de id pour le serveur reçus depuis serverlist.jsx",
-          );
+        console.log("Données reçues:", response.data); // ← Ajoutez ce log
+        const servers = response.data;
+        setServerList(servers);
+
+        if (!selectedServer && servers.length > 0) {
+          //pour debug
+          //console.log("Premier serveur:", servers[0]);
+          //console.log("ID du premier serveur:", servers[0]._id);
+
+          //response._id correspond à  l'objet http et pas aux donnés. c'est pour cela que la vérid est fait au niveau de
+          if (servers[0]._id) {
+            onServerChange(servers[0]._id);
+          }
         }
       } catch (err) {
         console.error(
-          "Erreur recuperation des serveurs depuis serverlist.jsx :",
+          "Erreur récupération des serveurs depuis serverlist.jsx :",
           err,
         );
       }
