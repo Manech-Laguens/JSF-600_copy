@@ -135,7 +135,6 @@ export class ServerService {
     const defaultChannel = new this.channelModel({
       name: 'général',
       serverId: newServer._id,
-      createdBy: new Types.ObjectId(userId),
     });
 
     await defaultChannel.save();
