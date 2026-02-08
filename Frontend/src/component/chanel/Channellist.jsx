@@ -1,7 +1,9 @@
 import { useState, useRef, useEffect } from "react";
-import { Hash, ChevronDown, LogOut, Circle } from "lucide-react";
+import { Hash, ChevronDown, LogOut, Circle, Plus } from "lucide-react";
 import "./ChannelList.css";
 import { useSocket } from "../../context/socketContext";
+import { fetcher } from "../../lib/axios";
+import Popup from "./Popup";
 
 // infos remonté chat.jsx
 export default function ChannelList({
@@ -14,6 +16,11 @@ export default function ChannelList({
 }) {
   const [showStatusMenu, setShowStatusMenu] = useState(false);
   const statusMenuRef = useRef(null);
+  const [hoveredChannelId, setHoveredChannelId] = useState(null); // ne pas supp jsuis dessus
+  const [newChannelName, setNewChannelName] = useState("");
+  const [createOpen, setCreateOpen] = useState(false);
+  const { idServer } = useSocket();
+  const [localChannels, setLocalChannels] = useState(channels);
 
   // Fermer le menu de statut en cliquant à l'extérieur
   useEffect(() => {
@@ -25,9 +32,11 @@ export default function ChannelList({
         setShowStatusMenu(false);
       }
     };
+    setLocalChannels(channels);
+
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+  }, [channels]);
 
   const getStatusColor = (status) => {
     switch (status) {
@@ -57,17 +66,75 @@ export default function ChannelList({
     setShowStatusMenu(false);
   };
 
+  // creation du chan
+  const handleCreateChannel = async (e) => {
+    e.preventDefault();
+    if (!newChannelName.trim() || !idServer) return;
+
+    await fetcher({
+      url: `/servers/${idServer}/channels`,
+      method: "POST",
+      data: { name: newChannelName.trim() },
+    });
+
+    setNewChannelName("");
+    setCreateOpen(false);
+    loadChannels();
+  };
+
+  // refresh de chan comme pour les serv
+  async function loadChannels() {
+    if (!idServer) return;
+
+    const response = await fetcher({
+      url: `/servers/${idServer}/channels`,
+      method: "GET",
+    });
+    if (response.data) {
+      setLocalChannels(response.data);
+
+      // Sélectionner le dernier channel créé
+      if (response.data.length > 0) {
+        const lastChannel = response.data[response.data.length - 1];
+        onChannelChange(lastChannel._id);
+      }
+    }
+  }
+
   return (
     <div className="channel-list">
       {/* En-tête du serveur */}
       <div className="channel-list-header">
         <h2>{serverName}</h2>
-        <ChevronDown size={18} />
+        <button
+          className="channel-add-btn"
+          onClick={() => setCreateOpen(!createOpen)}
+        >
+          <Plus size={18} />
+        </button>
       </div>
+      <Popup
+        isOpen={createOpen}
+        onClose={() => setCreateOpen(false)}
+        title="Créer un channel"
+      >
+        <form onSubmit={handleCreateChannel}>
+          <input
+            type="text"
+            value={newChannelName}
+            onChange={(e) => setNewChannelName(e.target.value)}
+            placeholder="Nom du channel"
+            autoFocus
+          />
+          <button type="submit" disabled={!newChannelName.trim()}>
+            Créer
+          </button>
+        </form>
+      </Popup>
 
       {/* Liste des channels */}
       <div className="channel-list-content">
-        {channels.map((channel) => (
+        {localChannels.map((channel) => (
           <div
             key={channel._id}
             className={`channel-item ${selectedChannel === channel._id ? "active" : ""}`}
@@ -83,7 +150,7 @@ export default function ChannelList({
       <div className="user-profile">
         <div className="user-info">
           <div className="user-avatar-wrapper">
-            <div className="user-avatar">:(</div>
+            <div className="user-avatar">:)</div>
             <div
               className={`user-status ${getStatusColor(currentUserStatus)}`}
               onClick={() => setShowStatusMenu(!showStatusMenu)}
