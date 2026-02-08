@@ -32,14 +32,6 @@ const MOCK_CHANNELS = {
   ],
 };
 
-const MOCK_USERS = [
-  { id: 1, username: "Alice", avatar: "", status: "online" },
-  { id: 2, username: "Bob", avatar: "", status: "online" },
-  { id: 3, username: "Charlie", avatar: "", status: "idle" },
-  { id: 4, username: "David", avatar: "", status: "dnd" },
-  { id: 5, username: "Emma", avatar: "", status: "offline" },
-];
-
 export default function ChatPage() {
   // par defaut on met l utilisateur sur le Server1
   const [selectedServer, setSelectedServer] = useState("");
@@ -47,7 +39,6 @@ export default function ChatPage() {
   // a supprimer un fois la connexion faite
   const [servers, setServers] = useState(MOCK_SERVERS);
   const [channels, setChannels] = useState([]);
-  const [users, setUsers] = useState(MOCK_USERS);
   //"###############################################
 
   const [currentUserStatus, setCurrentUserStatus] = useState("online");
@@ -94,6 +85,7 @@ export default function ChatPage() {
       const response = await fetcher({ url: "/me", method: "GET" });
       setPseudo(response.data.username);
       console.log("L'utilisateur à le pseudo : ", response.data.username);
+      setIdUser(response.data._id);
     }
     infoUser();
   }, []);
