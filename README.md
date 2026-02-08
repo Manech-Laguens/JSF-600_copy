@@ -3,22 +3,22 @@
 Discordeux est une application de chat temps réel inspirée de Discord.  
 Le projet permet aux utilisateurs de créer et rejoindre des serveurs, d’échanger des messages dans des channels, et de gérer des rôles avec des permissions précises.
 
-## 🧱 Stack technique
+## Stack technique
 
 - **Backend** : NestJS
 - **Frontend** : React
 - **Base de données** : MongoDB
 
-## ✨ Fonctionnalités
+## Fonctionnalités
 
-### 👤 Utilisateurs
+### Utilisateurs
 
 - Inscription et connexion
 - Changement de statut (online, offline, do not disturb)
 - Visualisation des membres connectés
 - Quitter un serveur (sauf Owner)
 
-### 🏠 Serveurs
+### Serveurs
 
 - Création de serveur
 - Suppression de serveur
@@ -27,7 +27,7 @@ Le projet permet aux utilisateurs de créer et rejoindre des serveurs, d’écha
 - Gestion des membres
 - Un seul **Owner** par serveur
 
-### 🔐 Rôles et permissions
+### Rôles et permissions
 
 Chaque serveur possède 3 rôles principaux :
 
@@ -53,7 +53,7 @@ Chaque serveur possède 3 rôles principaux :
 - Voir les membres et leur statut
 - Participer aux channels
 
-### 💬 Channels & Messages
+### Channels & Messages
 
 - Création de channels
 - Suppression de channels
@@ -63,7 +63,7 @@ Chaque serveur possède 3 rôles principaux :
 
 ---
 
-## 🔁 Temps réel
+## Temps réel
 
 - Envoi et réception de messages en temps réel
 - Mise à jour du statut utilisateur
@@ -85,7 +85,7 @@ Toutes les données sont stockées dans **MongoDB** :
 
 ---
 
-## 🧠 Architecture
+## Architecture
 
 - Séparation claire entre :
   - Controllers
@@ -97,7 +97,7 @@ Toutes les données sont stockées dans **MongoDB** :
 
 ---
 
-## 🚀 Lancer le projet
+## Lancer le projet
 
 ### Backend
 
