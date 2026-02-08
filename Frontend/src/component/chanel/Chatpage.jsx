@@ -51,14 +51,9 @@ export default function ChatPage() {
   //"###############################################
 
   const [currentUserStatus, setCurrentUserStatus] = useState("online");
-  const {
-    idChannel,
-    setIdChannel,
-    setIdServer,
-    pseudo,
-    setPseudo,
-    serverList,
-  } = useSocket();
+  const { idChannel, setIdChannel, setIdServer, pseudo, setPseudo, setIdUser,serverList,
+ } =
+    useSocket();
   //#####################################################################################
 
   // Charger les channels quand le serveur change
@@ -138,7 +133,7 @@ export default function ChatPage() {
       <ChatArea
         channel={currentChannel}
         selectedChannel={selectedChannel}
-        selectedServer={selectedServer}
+        serverId={selectedServer}
       />
 
       <MemberList selectedServer={selectedServer} />

@@ -14,6 +14,7 @@ export default function ChannelList({
 }) {
   const [showStatusMenu, setShowStatusMenu] = useState(false);
   const statusMenuRef = useRef(null);
+  const { isStatus, setIsStatus } = useSocket();
 
   // Fermer le menu de statut en cliquant à l'extérieur
   useEffect(() => {
@@ -29,12 +30,18 @@ export default function ChannelList({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  useEffect(() => {
+    const handleSendStatus = (event) => {};
+  });
+
   const getStatusColor = (status) => {
     switch (status) {
       case "online":
         return "status-online";
       case "offline":
         return "status-offline";
+      case "dnd":
+        return "status-dnd";
       default:
         return "status-offline";
     }
@@ -44,6 +51,8 @@ export default function ChannelList({
     switch (status) {
       case "online":
         return "En ligne";
+      case "ne pas deranger":
+        return "dnd";
       case "offline":
         return "Hors ligne";
       default:
@@ -53,7 +62,7 @@ export default function ChannelList({
 
   const handleStatusChange = (newStatus) => {
     onStatusChange(newStatus);
-    // setIsStatus(newStatus); // undefined
+    setIsStatus(newStatus);
     setShowStatusMenu(false);
   };
 
@@ -92,7 +101,7 @@ export default function ChannelList({
             </div>
           </div>
           <div className="user-details">
-            <div className="user-name">Vous</div>
+            <div className="user-name">Moi</div>
             <div className="user-status-text">
               {getStatusLabel(currentUserStatus)}
             </div>
@@ -113,7 +122,7 @@ export default function ChannelList({
           {[
             { status: "online", label: "En ligne" },
             // { status: "idle", label: "Inactif" },
-            // { status: "dnd", label: "Ne pas déranger" },
+            { status: "dnd", label: "Ne pas déranger" },
             { status: "offline", label: "Invisible" },
           ].map(({ status, label }) => (
             <div

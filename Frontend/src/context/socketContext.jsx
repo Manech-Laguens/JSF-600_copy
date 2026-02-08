@@ -17,6 +17,7 @@ export const SocketProvider = ({ children }) => {
   const [pseudo, setPseudo] = useState("");
   const [typingUsers, setTypingUsers] = useState([]);
   const [serverList, setServerList] = useState([]);
+  const [idUser, setIdUser] = useState("");
 
   useEffect(() => {
     const newSocket = io("http://localhost:3000", {
@@ -49,6 +50,7 @@ export const SocketProvider = ({ children }) => {
 
       socket.emit("update_user_status", {
         status: isStatus,
+        userId: idUser,
       });
 
       socket.emit("idChannelUser", {
@@ -59,7 +61,7 @@ export const SocketProvider = ({ children }) => {
         idServer: idServer,
       });
     }
-  }, [isStatus, socket, isConnected, idChannel, idServer]);
+  }, [isStatus, socket, isConnected, idChannel, idServer, idUser]);
 
   // ici on communique à l'enfant dans le contest les infos du websocket context
   return (
@@ -83,6 +85,8 @@ export const SocketProvider = ({ children }) => {
         setTypingUsers,
         serverList,
         setServerList,
+        setIdUser,
+        idUser,
       }}
     >
       {children}
