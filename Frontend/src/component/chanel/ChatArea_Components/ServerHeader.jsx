@@ -5,6 +5,9 @@ import ConfirmationModal from "./popups/ConfirmationModal";
 import { fetcher } from "../../../lib/axios";
 import { SocketProvider, useSocket } from "../../../context/socketContext";
 
+import DropdownMenu from "../../ui/DropdownMenu";
+import DropdownItem from "../../ui/DropdownItem";
+
 export default function ServerHeader({
   channel,
   selectedChannel,
@@ -18,7 +21,6 @@ export default function ServerHeader({
   const [inviteCode, setInviteCode] = useState(null);
   const [showDropdown, setShowDropdown] = useState(false);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
-  const dropdownRef = useRef(null);
 
   //##############################################################
   //                 # BOUTON INVITE CODE #
@@ -59,20 +61,6 @@ export default function ServerHeader({
   //                   # BOUTON MENU #
   //##############################################################
 
-  // Fermer le menu déroulant quand on clique ailleurs
-  useEffect(() => {
-    function handleClickOutside(event) {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-        setShowDropdown(false);
-      }
-    }
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, []);
-
   // Quitter le serveur
   const handleLeaveServer = async () => {
     if (!selectedServer) return;
@@ -96,6 +84,12 @@ export default function ServerHeader({
     }
   };
 
+  const dropdownTrigger = (
+    <button className="header-btn">
+      <EllipsisVertical size={20} strokeWidth={2} />
+    </button>
+  );
+
   return (
     <>
       <div className="chat-header">
@@ -112,31 +106,25 @@ export default function ServerHeader({
             <UserPlus size={20} strokeWidth={2} />
           </button>
 
-          {/* Bouton avec menu déroulant */}
-          <div className="header-dropdown-container" ref={dropdownRef}>
-            <button
-              className="header-btn"
-              onClick={() => setShowDropdown(!showDropdown)}
-            >
-              <EllipsisVertical size={20} strokeWidth={2} />
-            </button>
-
-            {/* Menu déroulant */}
-            {showDropdown && (
-              <div className="dropdown-menu">
-                <button
-                  className="dropdown-item"
-                  onClick={() => {
-                    setShowConfirmModal(true);
-                    setShowDropdown(false);
-                  }}
-                >
-                  <LogOut size={16} />
-                  <span>Quitter le serveur</span>
-                </button>
-              </div>
-            )}
-          </div>
+          {/* Dropdown réutilisable */}
+          <DropdownMenu
+            trigger={dropdownTrigger}
+            isOpen={showDropdown}
+            onToggle={setShowDropdown}
+            onClose={() => setShowDropdown(false)}
+            position="bottom-right"
+            className="header-dropdown-container"
+          >
+            <DropdownItem
+              icon={LogOut}
+              text="Quitter le serveur"
+              onClick={() => {
+                setShowConfirmModal(true);
+                setShowDropdown(false);
+              }}
+              danger={true}
+            />
+          </DropdownMenu>
         </div>
       </div>
 
