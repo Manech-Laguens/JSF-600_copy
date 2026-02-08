@@ -81,16 +81,16 @@ Toutes les données sont stockées dans **MongoDB** :
 - Channels
 - Messages
 - Rôles et permissions
-- Statuts
+- Status
 
 ---
 
 ## 🧠 Architecture
 
 - Séparation claire entre :
-  - Controllers (API)
-  - Services (logique métier)
-  - Gateways (WebSockets)
+  - Controllers
+  - Services
+  - Gateways
   - Base de données
 - Permissions vérifiées côté serveur
 - Architecture scalable et maintenable
@@ -114,3 +114,7 @@ cd Frontend
 npm install
 npm run start dev
 ```
+
+<br>
+
+**Amusez-vous bien sur Discordeux !**
