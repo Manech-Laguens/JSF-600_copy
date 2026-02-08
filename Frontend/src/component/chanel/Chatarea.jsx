@@ -8,7 +8,7 @@ import { SocketProvider, useSocket } from "../../context/socketContext";
 import axios from "axios";
 import { fetcher } from "../../lib/axios";
 
-export default function ChatArea({ channel, selectedChannel, serverId }) {
+export default function ChatArea({ channel, selectedChannel, selectedServer }) {
   const [messages, setMessages] = useState({});
   const { socket, typingUsers, setTypingUsers } = useSocket();
   const apiUrl = import.meta.env.VITE_API_URL;
@@ -141,8 +141,10 @@ export default function ChatArea({ channel, selectedChannel, serverId }) {
       console.error("Erreur lors de l'envoi :", err);
     }
   }
+
+  // affichage du code d'invitation pour le server
   const handleShowInviteCode = async () => {
-    if (!serverId) {
+    if (!selectedServer) {
       console.error("Aucun serveur sélectionné");
       return;
     }
@@ -150,11 +152,15 @@ export default function ChatArea({ channel, selectedChannel, serverId }) {
     setLoading(true);
     try {
       const response = await fetcher({
-        url: `servers/${serverId}`,
+        url: `servers/${selectedServer}`,
         method: "GET",
       });
+      // DEBUG
+      //console.log("Réponse complète:", selectedServer);
+      //console.log("inviteCode direct:", selectedServer.inviteCode);
+      //console.log("inviteCode dans data:", selectedServer.data?.inviteCode);
 
-      setInviteCode(response.inviteCode);
+      setInviteCode(response.data?.inviteCode);
       setShowInviteModal(true);
     } catch (err) {
       console.error(
@@ -166,6 +172,7 @@ export default function ChatArea({ channel, selectedChannel, serverId }) {
       setLoading(false);
     }
   };
+
   const currentMessages = messages[selectedChannel] || [];
   return (
     <div className="chat-area">
