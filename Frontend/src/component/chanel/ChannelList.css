@@ -236,3 +236,49 @@
   font-size: 14px;
   color: #dcddde;
 }
+.channel-add-btn {
+  border: none;
+  background: none;
+  width: 40px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.channel-add-btn:hover {
+  border: none;
+  background-color: #5865f2;
+  transition: background-color 0.15s;
+}
+
+.channel-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.channel-item span {
+  flex: 1;
+}
+
+.channel-delete-btn {
+  margin-left: auto;
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  transition: background-color 0.2s;
+}
+
+.channel-delete-btn:hover {
+  background-color: rgba(0, 0, 0, 0.1);
+}

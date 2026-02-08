@@ -131,7 +131,7 @@ export default function ChatPage() {
       <ChatArea
         channel={currentChannel}
         selectedChannel={selectedChannel}
-        serverId={selectedServer}
+        selectedServer={selectedServer}
       />
 
       <MemberList selectedServer={selectedServer} />
