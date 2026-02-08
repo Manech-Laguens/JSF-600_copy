@@ -2,8 +2,8 @@ import { useState, useRef, useEffect } from "react";
 import { Hash, UserPlus, EllipsisVertical } from "lucide-react";
 import MessageList from "./Messagelist";
 import MessageInput from "./Messageinput";
-import ServerHeader from "./ChatArea Components/ServerHeader";
-import InviteCodeModal from "./ChatArea Components/popups/InviteCodeModal";
+import ServerHeader from "./ChatArea_Components/ServerHeader";
+import InviteCodeModal from "./ChatArea_Components/popups/InviteCodeModal";
 import "./ChatArea.css";
 import { SocketProvider, useSocket } from "../../context/socketContext";
 import axios from "axios";
@@ -142,37 +142,6 @@ export default function ChatArea({ channel, selectedChannel, selectedServer }) {
       console.error("Erreur lors de l'envoi :", err);
     }
   }
-
-  // affichage du code d'invitation pour le server
-  const handleShowInviteCode = async () => {
-    if (!selectedServer) {
-      console.error("Aucun serveur sélectionné");
-      return;
-    }
-
-    setLoading(true);
-    try {
-      const response = await fetcher({
-        url: `servers/${selectedServer}`,
-        method: "GET",
-      });
-      // DEBUG
-      //console.log("Réponse complète:", selectedServer);
-      //console.log("inviteCode direct:", selectedServer.inviteCode);
-      //console.log("inviteCode dans data:", selectedServer.data?.inviteCode);
-
-      setInviteCode(response.data?.inviteCode);
-      setShowInviteModal(true);
-    } catch (err) {
-      console.error(
-        "Erreur lors de la récupération du code d'invitation:",
-        err,
-      );
-      alert("Impossible de récupérer le code d'invitation");
-    } finally {
-      setLoading(false);
-    }
-  };
 
   // Fonction appelée quand l'utilisateur quitte le serveur
   const handleServerLeave = () => {
