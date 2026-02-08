@@ -16,7 +16,7 @@ export default function ChannelList({
 }) {
   const [showStatusMenu, setShowStatusMenu] = useState(false);
   const statusMenuRef = useRef(null);
-  const { isStatus, setIsStatus } = useSocket();
+  const { isStatus, setIsStatus, pseudo } = useSocket();
   const [hoveredChannelId, setHoveredChannelId] = useState(null); // ne pas supp jsuis dessus
   const [newChannelName, setNewChannelName] = useState("");
   const [createOpen, setCreateOpen] = useState(false);
@@ -193,7 +193,7 @@ export default function ChannelList({
             </div>
           </div>
           <div className="user-details">
-            <div className="user-name">Moi</div>
+            <div className="user-name">{pseudo}</div>
             <div className="user-status-text">
               {getStatusLabel(currentUserStatus)}
             </div>

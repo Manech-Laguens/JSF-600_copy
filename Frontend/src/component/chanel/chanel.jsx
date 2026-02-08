@@ -8,7 +8,7 @@ import { fetcher } from "../../lib/axios";
 export default function ChatPage() {
   const typingTimeoutRef = useRef(null);
 
-  const { socket, isTyping, setIstyping } = useSocket();
+  const { socket, isTyping, setIstyping, pseudo } = useSocket();
   const { temps, startChrono, stopChrono } = useChrono();
 
   const [messages_serveur, setMessagesServer] = useState([]);
@@ -98,13 +98,12 @@ export default function ChatPage() {
       <nav className="sidebar">
         <div className="server-header">Mon Serveur</div>
         <div className="channels-list">
-          /* faire un map pour tous les chanel */
           <div className="channel"># random</div>
         </div>
         <div className="user-profile">
           <div className="mini-avatar">M</div>
           <div className="user-info">
-            <span className="username">Moi</span>
+            <span className="username">{pseudo}</span>
             <span className="user-id">#0001</span>
           </div>
         </div>
