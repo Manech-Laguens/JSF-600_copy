@@ -8,36 +8,12 @@ import { Socket } from "socket.io-client";
 import { useSocket } from "../../context/socketContext";
 import { fetcher } from "../../lib/axios";
 
-//  demo pour l'exemple
-const MOCK_SERVERS = [
-  { id: 1, name: "Gaming Squad", icon: "🎮" },
-  { id: 2, name: "Dev Team", icon: "💻" },
-  { id: 3, name: "Amis", icon: "🎉" },
-];
-
-const MOCK_CHANNELS = {
-  1: [
-    { id: 1, name: "général", serverId: 1 },
-    { id: 2, name: "jeux-vidéo", serverId: 1 },
-    { id: 3, name: "memes", serverId: 1 },
-  ],
-  2: [
-    { id: 4, name: "dev-général", serverId: 2 },
-    { id: 5, name: "code-review", serverId: 2 },
-    { id: 6, name: "bugs", serverId: 2 },
-  ],
-  3: [
-    { id: 7, name: "discussion", serverId: 3 },
-    { id: 8, name: "photos", serverId: 3 },
-  ],
-};
-
 export default function ChatPage() {
   // par defaut on met l utilisateur sur le Server1
   const [selectedServer, setSelectedServer] = useState("");
   const [selectedChannel, setSelectedChannel] = useState(null);
   // a supprimer un fois la connexion faite
-  const [servers, setServers] = useState(MOCK_SERVERS);
+  const [servers, setServers] = useState([]);
   const [channels, setChannels] = useState([]);
   //"###############################################
 
@@ -79,6 +55,24 @@ export default function ChatPage() {
 
     fetcherchannels();
   }, [selectedServer]);
+
+  // Dans ChatPage.jsx
+
+  useEffect(() => {
+    const fetchServers = async () => {
+      try {
+        const response = await fetcher({ url: "/servers", method: "GET" });
+        setServers(response.data);
+
+        if (response.data.length > 0 && !selectedServer) {
+          handleServerChange(response.data[0]._id);
+        }
+      } catch (err) {
+        console.error("Erreur chargement serveurs:", err);
+      }
+    };
+    fetchServers();
+  }, []);
 
   useEffect(() => {
     async function infoUser() {
@@ -126,6 +120,7 @@ export default function ChatPage() {
         onChannelChange={handleChannelChange}
         currentUserStatus={currentUserStatus}
         onStatusChange={handleStatusChange}
+        selectedServer={selectedServer}
       />
 
       <ChatArea

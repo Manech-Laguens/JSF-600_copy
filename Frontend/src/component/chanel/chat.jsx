@@ -6,7 +6,7 @@ import { ChannelSidebar } from "./ChannelSidebar";
 import { useSocket } from "../../context/socketContext";
 
 export default function ChatPage() {
-  const [selectedServer, setSelectedServer] = useState(MOCK_DATA.servers[0]);
+  const [selectedServer, setSelectedServer] = useState("");
   const [selectedChannel, setSelectedChannel] = useState(
     MOCK_DATA.servers[0].channels[0],
   );
