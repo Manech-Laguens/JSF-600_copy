@@ -2,7 +2,7 @@ import "./MemberList.css";
 import { useState, useEffect } from "react";
 import { fetcher } from "../../lib/axios";
 import { useSocket } from "../../context/socketContext";
-import { Crown } from "lucide-react";
+import { Crown, ShieldCheck } from "lucide-react";
 
 const ROLE_PRIORITY = {
   // a voir comment rendre ca dynamique plus tard
@@ -13,7 +13,32 @@ const ROLE_PRIORITY = {
 
 export default function MemberList({ selectedServer }) {
   const [members, setMembers] = useState([]);
-  const { socket } = useSocket();
+  const { socket, idUser } = useSocket();
+  const [selectedMemberMenu, setSelectedMemberMenu] = useState(null);
+
+  // le role du l'utilisateur
+  const currentUserMember = members.find((m) => m.id === idUser);
+  // les deux seul profil a pouvoir ouvir le menu deroulant
+  const canManage =
+    currentUserMember?.role === "owner" || currentUserMember?.role === "admin"; // L'anneau unique et les autres anneaux
+
+  const handleRoleChange = async (memberId, newRole) => {
+    try {
+      await fetcher({
+        url: `/servers/${selectedServer}/members/${memberId}`,
+        method: "PUT",
+        data: { role: newRole },
+      });
+
+      // On remet a jour apres la modif. dynamqiue mais faudrait la broadcast ou pas
+      setMembers((prev) =>
+        prev.map((m) => (m.id === memberId ? { ...m, role: newRole } : m)),
+      );
+      setSelectedMemberMenu(null); // Fermer le menu
+    } catch (err) {
+      console.error("Erreur changement de rôle:", err);
+    }
+  };
 
   useEffect(() => {
     // controlle qu'un serveur est bien selectionné
@@ -107,18 +132,20 @@ export default function MemberList({ selectedServer }) {
   }, {});
 
   const roleOrder = ["owner", "admin", "member"];
-  const onlineMembers = members.filter((u) => u.status === "online");
+
+  const onlineMembersCount = members.filter(
+    (u) => u.status !== "offline",
+  ).length;
 
   return (
-    <div className="member-list">
+    <div className="member-list" onClick={() => setSelectedMemberMenu(null)}>
       <h3 className="member-list-header">
-        Membres - {onlineMembers.length}/{members.length}
+        Membres — {onlineMembersCount}/{members.length}
       </h3>
 
       <div className="member-list-content">
         {roleOrder.map((role) => {
           const usersInRole = groupedMembers[role];
-
           if (!usersInRole || usersInRole.length === 0) return null;
 
           return (
@@ -129,30 +156,79 @@ export default function MemberList({ selectedServer }) {
               </h4>
 
               {usersInRole.map((user) => (
-                <div key={user.id} className="member-item">
-                  <div className="member-avatar-wrapper">
-                    <div className="member-avatar">
-                      {user.username.charAt(0).toUpperCase()}
+                <div key={user.id} className="member-item-wrapper">
+                  <div
+                    className="member-item"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (canManage && user.id !== idUser) {
+                        setSelectedMemberMenu(
+                          selectedMemberMenu === user.id ? null : user.id,
+                        );
+                      }
+                    }}
+                  >
+                    <div className="member-avatar-wrapper">
+                      <div className="member-avatar">
+                        {user.username.charAt(0).toUpperCase()}
+                      </div>
+                      <div
+                        className={`member-status ${getStatusClass(user.status)}`}
+                      >
+                        {user.status === "dnd" && (
+                          <div className="dnd-line"></div>
+                        )}
+                      </div>
                     </div>
-                    <div
-                      className={`member-status ${getStatusClass(user.status)}`}
-                    >
-                      {user.status === "dnd" && (
-                        <div className="dnd-line"></div>
-                      )}
-                    </div>
-                  </div>
-                  <span className={`member-name role-${role}`}>
-                    {user.username}
-                  </span>
 
-                  {user.role === "owner" && (
-                    // vive le roi
-                    <Crown
-                      size={14}
-                      className="owner-icon"
-                      fill="currentColor"
-                    />
+                    <span className={`member-name role-${role}`}>
+                      {user.username}
+                    </span>
+
+                    {user.role === "owner" && (
+                      <Crown
+                        size={14}
+                        className="owner-icon"
+                        fill="currentColor"
+                      />
+                    )}
+
+                    {user.role === "admin" && (
+                      <ShieldCheck size={14} className="admin-icon" />
+                    )}
+                  </div>
+
+                  {selectedMemberMenu === user.id && (
+                    <div
+                      className="role-menu"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      {currentUserMember?.role === "owner" &&
+                        user.role !== "owner" && (
+                          <button
+                            onClick={() => handleRoleChange(user.id, "owner")}
+                          >
+                            Promouvoir Owner
+                          </button>
+                        )}
+
+                      {user.role === "member" && (
+                        <button
+                          onClick={() => handleRoleChange(user.id, "admin")}
+                        >
+                          Promouvoir Admin
+                        </button>
+                      )}
+
+                      {user.role === "admin" &&
+                        currentUserMember?.role === "owner" && (
+                          <button
+                            onClick={() => handleRoleChange(user.id, "member")}
+                          >
+                            Rétrograder Membre
+                          </button>
+                        )}
+                    </div>
                   )}
                 </div>
               ))}
