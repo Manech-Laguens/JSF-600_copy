@@ -2,7 +2,8 @@ import { useState, useRef, useEffect } from "react";
 import { Hash, UserPlus, EllipsisVertical } from "lucide-react";
 import MessageList from "./Messagelist";
 import MessageInput from "./Messageinput";
-import InviteCodeModal from "./popups/InviteCodeModal";
+import ServerHeader from "./ChatArea Components/ServerHeader";
+import InviteCodeModal from "./ChatArea Components/popups/InviteCodeModal";
 import "./ChatArea.css";
 import { SocketProvider, useSocket } from "../../context/socketContext";
 import axios from "axios";
@@ -173,28 +174,22 @@ export default function ChatArea({ channel, selectedChannel, selectedServer }) {
     }
   };
 
+  // Fonction appelée quand l'utilisateur quitte le serveur
+  const handleServerLeave = () => {
+    // Rediriger ou recharger la page
+    window.location.reload();
+  };
+
   const currentMessages = messages[selectedChannel] || [];
   return (
     <div className="chat-area">
       {/* En-tête du channel */}
-      <div className="chat-header">
-        <div className="chat-header-left">
-          <Hash size={24} strokeWidth={2} />
-          <h2>{channel?.name}</h2>
-        </div>
-        <div className="chat-header-right">
-          <button
-            className="header-btn"
-            onClick={handleShowInviteCode}
-            disabled={loading}
-          >
-            <UserPlus size={20} strokeWidth={2} />
-          </button>
-          <button className="header-btn">
-            <EllipsisVertical size={20} strokeWidth={2} />
-          </button>
-        </div>
-      </div>
+      <ServerHeader
+        channel={channel}
+        selectedChannel={selectedChannel}
+        selectedServer={selectedServer}
+        onServerLeave={handleServerLeave}
+      />
 
       {/* Liste des messages */}
       <MessageList messages={currentMessages} />
