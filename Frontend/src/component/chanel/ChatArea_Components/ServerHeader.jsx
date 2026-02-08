@@ -231,7 +231,7 @@ export default function ServerHeader({
       {showDeleteConfirmModal && (
         <ConfirmationModal
           title="Supprimer le serveur"
-          message="⚠️ Cette action est irréversible ! Êtes-vous sûr de vouloir supprimer définitivement ce serveur ?"
+          message="Cette action est irréversible ! Êtes-vous sûr de vouloir supprimer définitivement ce serveur ?"
           onConfirm={handleDeleteServer}
           onCancel={() => setShowDeleteConfirmModal(false)}
           confirmText="Supprimer"
