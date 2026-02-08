@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Hash, Users, EllipsisVertical } from "lucide-react";
+import { Hash, UserPlus, EllipsisVertical } from "lucide-react";
 import MessageList from "./Messagelist";
 import MessageInput from "./Messageinput";
 import InviteCodeModal from "./popups/InviteCodeModal";
@@ -188,7 +188,7 @@ export default function ChatArea({ channel, selectedChannel, selectedServer }) {
             onClick={handleShowInviteCode}
             disabled={loading}
           >
-            <Users size={20} strokeWidth={2} />
+            <UserPlus size={20} strokeWidth={2} />
           </button>
           <button className="header-btn">
             <EllipsisVertical size={20} strokeWidth={2} />
