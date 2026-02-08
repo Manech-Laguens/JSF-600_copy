@@ -99,6 +99,8 @@ Toutes les données sont stockées dans **MongoDB** :
 
 ## Lancer le projet
 
+Après avoir copié le dépôt, lancez un terminal pour le Front, et un autre pour le Back. Si les deux ne sont pas lancé, vous ne pourrez pas bénéficier de Discordeux !!
+
 ### Backend
 
 ```bash
