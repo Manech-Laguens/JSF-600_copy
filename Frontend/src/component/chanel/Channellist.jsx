@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Hash, ChevronDown, LogOut, Circle, Plus } from "lucide-react";
+import { Hash, ChevronDown, LogOut, Circle, Plus, Trash } from "lucide-react";
 import "./ChannelList.css";
 import { useSocket } from "../../context/socketContext";
 import { fetcher } from "../../lib/axios";
@@ -82,6 +82,19 @@ export default function ChannelList({
     loadChannels();
   };
 
+  const handleDeleteChannel = async (channelId, e) => {
+    e.stopPropagation(); // comme ca on cilque pas sur le chan en meme temps
+
+    if (!idServer || !channelId) return;
+
+    const response = await fetcher({
+      url: `/channels/${channelId}`,
+      method: "DELETE",
+    });
+
+    loadChannels();
+  };
+
   // refresh de chan comme pour les serv
   async function loadChannels() {
     if (!idServer) return;
@@ -139,9 +152,21 @@ export default function ChannelList({
             key={channel._id}
             className={`channel-item ${selectedChannel === channel._id ? "active" : ""}`}
             onClick={() => onChannelChange(channel._id)}
+            onMouseEnter={() => setHoveredChannelId(channel._id)}
+            onMouseLeave={() => setHoveredChannelId(null)} // permet de faire apparaitre la poubelle sur hover
           >
             <Hash size={20} strokeWidth={2} />
             <span>{channel.name}</span>
+
+            {hoveredChannelId === channel._id && (
+              <button
+                className="channel-delete-btn"
+                onClick={(e) => handleDeleteChannel(channel._id, e)}
+                title="Supprimer le channel"
+              >
+                <Trash size={16} />
+              </button>
+            )}
           </div>
         ))}
       </div>
