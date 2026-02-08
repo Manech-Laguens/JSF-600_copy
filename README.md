@@ -72,7 +72,7 @@ Chaque serveur possède 3 rôles principaux :
 
 ---
 
-## 🗄️ Persistance des données
+## Persistance des données
 
 Toutes les données sont stockées dans **MongoDB** :
 
