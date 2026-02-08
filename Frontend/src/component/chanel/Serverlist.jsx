@@ -13,8 +13,8 @@ export default function ServerList({
   onServerChange,
 }) {
   // const Usestate pour l'info creation
-  const { idChannel, setIdChannel } = useSocket("");
-  const [serverList, setServerList] = useState([]);
+  const { serverList, setServerList } = useSocket([]);
+  // const [serverList, setServerList] = useState([]);
   const [popupIsOpen, setPopupIsOpen] = useState(false);
   const [createPopupOpen, setCreatePopupOpen] = useState(false);
   const [joinServerCode, setJoinServerCode] = useState("");
