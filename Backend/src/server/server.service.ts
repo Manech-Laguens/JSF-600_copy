@@ -336,20 +336,23 @@ export class ServerService {
       throw new BadRequestException('ID de serveur invalide');
     }
 
-    // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-    const server = await this.serverModel
-      .findById(serverId)
-      .populate('members.userId', 'username name email status');
+    const server = await this.serverModel.findById(serverId);
 
     if (!server) {
       throw new NotFoundException('Serveur non trouvé');
     }
+    console.log(server);
 
     if (!this.isMember(server, userId)) {
       throw new ForbiddenException("Vous n'êtes pas membre de ce serveur");
     }
 
-    return server.members;
+    const populatedServer = await server.populate(
+      'members.userId',
+      'username name email status',
+    );
+
+    return populatedServer.members;
   }
 
   // PUT /servers/{id}/members/:userId - Update member role

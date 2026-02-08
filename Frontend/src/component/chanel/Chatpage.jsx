@@ -129,7 +129,11 @@ export default function ChatPage() {
         onStatusChange={handleStatusChange}
       />
 
-      <ChatArea channel={currentChannel} selectedChannel={selectedChannel} />
+      <ChatArea
+        channel={currentChannel}
+        selectedChannel={selectedChannel}
+        serverId={selectedServer}
+      />
 
       <MemberList users={users} />
     </div>
