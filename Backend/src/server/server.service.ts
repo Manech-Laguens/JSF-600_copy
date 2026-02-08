@@ -17,6 +17,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { Server, ServerDocument, UserRole } from './server.schema';
 import { User, UserDocument } from '../auth/user.schema'; // Ajustez le chemin selon votre structure
+import { Channel, ChannelDocument } from '../channels/channels.schema';
 import { nanoid } from 'nanoid';
 
 @Injectable()
@@ -24,6 +25,7 @@ export class ServerService {
   constructor(
     @InjectModel(Server.name) private serverModel: Model<ServerDocument>,
     @InjectModel(User.name) private userModel: Model<UserDocument>,
+    @InjectModel(Channel.name) private channelModel: Model<ChannelDocument>,
   ) {}
 
   // FONCTIONS INTERMÉDIAIRES QUI SERONT UTILISÉS DANS LES REQUETTES
@@ -128,6 +130,19 @@ export class ServerService {
 
     await this.userModel.findByIdAndUpdate(userId, {
       $addToSet: { serverIds: newServer._id }, // $addToSet est une fonction de mongodb qui ajoute une valeur dans un array ssi la valeur n'est pas déjà dedans
+    });
+
+    const defaultChannel = new this.channelModel({
+      name: 'général',
+      serverId: newServer._id,
+      createdBy: new Types.ObjectId(userId),
+    });
+
+    await defaultChannel.save();
+
+    // Ajouter le channel au serveur
+    await this.serverModel.findByIdAndUpdate(newServer._id, {
+      $addToSet: { channelIds: defaultChannel._id },
     });
 
     return {
