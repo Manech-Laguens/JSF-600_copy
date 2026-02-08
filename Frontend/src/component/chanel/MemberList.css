@@ -154,3 +154,44 @@
 .member-item:hover .owner-icon {
   color: #ffdb4d; /* Or plus clair au survol */
 }
+
+.member-item-wrapper {
+  position: relative;
+}
+
+.role-menu {
+  position: absolute;
+  top: 100%;
+  right: 10px;
+  background-color: #18191c;
+  border-radius: 4px;
+  padding: 8px;
+  z-index: 1000;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+  width: 160px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  border: 1px solid #202225;
+}
+
+.role-menu button {
+  background: none;
+  border: none;
+  color: #b9bbbe;
+  text-align: left;
+  padding: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  border-radius: 2px;
+}
+
+.role-menu button:hover {
+  background-color: #4752c4;
+  color: white;
+}
+
+.admin-icon {
+  margin-left: 4px;
+  color: #3ba55e;
+}

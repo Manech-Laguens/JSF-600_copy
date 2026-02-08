@@ -13,10 +13,8 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Route normale */}
         <Route path="/" element={<Register />} />
 
-        {/* Route enveloppée : Le Provider entoure seulement ChatPage */}
         <Route
           path="/chat"
           element={
