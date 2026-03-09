@@ -12,6 +12,7 @@ import {
   JoinServerDto,
   UpdateMemberRoleDto,
   UpdateServerDto,
+  KickMemberDto,
 } from './dto/update-server.dto';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
@@ -421,5 +422,25 @@ export class ServerService {
       message: 'Rôle du membre mis à jour avec succès',
       member,
     };
+  }
+  // suppression d'un membre par le owner
+  async kickMember(serverId: string, kickedID: string, requestUserId: string) {
+    const server = await this.serverModel.findById(serverId);
+    if (!server) throw new NotFoundException('Serveur non trouvé');
+
+    if (server.ownerId.toString() !== requestUserId) {
+      throw new ForbiddenException(
+        'Seul le owner peut faire cette demande de ban',
+      );
+    }
+
+    await this.serverModel.findByIdAndUpdate(serverId, {
+      $pull: { members: { userId: new Types.ObjectId(kickedID) } },
+    });
+
+    await this.userModel.findByIdAndUpdate(kickedID, {
+      $pull: { serverIds: new Types.ObjectId(serverId) },
+    });
+    return { message: "L 'utilisateur à été banni avec succès " };
   }
 }

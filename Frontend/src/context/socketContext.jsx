@@ -19,6 +19,7 @@ export const SocketProvider = ({ children }) => {
   const [serverList, setServerList] = useState([]);
   const [idUser, setIdUser] = useState("");
 
+  // activation de la connexion websocket à l'ouverture
   useEffect(() => {
     const newSocket = io("http://localhost:3000", {
       transports: ["websocket"],
@@ -42,6 +43,8 @@ export const SocketProvider = ({ children }) => {
   }, []);
 
   // Useffect spécial pour le statut de l utilisateur
+
+  // mise à jours des infos sur websocket sur isconnected ect...
 
   useEffect(() => {
     // check qu'on est connecté avant

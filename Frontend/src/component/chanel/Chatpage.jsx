@@ -57,7 +57,7 @@ export default function ChatPage() {
   }, [selectedServer]);
 
   // Dans ChatPage.jsx
-
+  // placement par defaut dans le serveur 0 channel 1
   useEffect(() => {
     const fetchServers = async () => {
       try {

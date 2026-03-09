@@ -4,6 +4,7 @@ import {
   IsOptional,
   MinLength,
   MaxLength,
+  IsInt,
 } from 'class-validator';
 
 export class UpdateServerDto {
@@ -31,4 +32,10 @@ export class UpdateMemberRoleDto {
   @IsString()
   @IsNotEmpty({ message: 'Le rôle est requis' })
   role: 'admin' | 'member' | 'owner';
+}
+
+export class KickMemberDto {
+  @IsString()
+  @IsNotEmpty({ message: 'le code user est requis' })
+  userId: string;
 }

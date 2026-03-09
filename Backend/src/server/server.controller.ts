@@ -13,6 +13,7 @@ import { ServerService } from './server.service';
 import { CreateServerDto } from './dto/create-server.dto';
 import {
   JoinServerDto,
+  KickMemberDto,
   UpdateMemberRoleDto,
   UpdateServerDto,
 } from './dto/update-server.dto';
@@ -106,6 +107,22 @@ export class ServerController {
       memberId,
       updateMemberRoleDto,
       userId,
+    );
+  }
+  // kickage de membre et admin
+  @Post(':id/members/:memberId')
+  async kickMember(
+    @Param('id') serverId: string,
+    @Body() KickMemberDto: KickMemberDto,
+    @Request() req,
+  ) {
+    const requesterId = req.user.userId;
+    const targetId = KickMemberDto.userId;
+
+    return await this.serverService.kickMember(
+      serverId,
+      KickMemberDto.userId,
+      requesterId,
     );
   }
 }
