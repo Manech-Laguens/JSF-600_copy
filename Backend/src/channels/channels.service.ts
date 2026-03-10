@@ -8,7 +8,7 @@ import {
 } from '@nestjs/common';
 import { ChannelDto } from './dto/channel.dto';
 import { InjectModel } from '@nestjs/mongoose';
-import { ChannelDocument, Channel } from './channels.schema';
+import { ChannelDocument, Channel, ChannelType } from './channels.schema';
 import { ServerDocument, Server, UserRole } from 'src/server/server.schema';
 import { Model, Types } from 'mongoose';
 
@@ -74,13 +74,6 @@ export class ChannelsService {
     return server;
   }
 
-  private userIsMember(server: ServerDocument, userId: string) {
-    if (!this.isMember(server, userId)) {
-      throw new ForbiddenException("Vous n'êtes pas membre de ce serveur");
-    }
-    console.log('Vous est bien membre de serveur');
-  }
-
   private async getChannel(channelId: string) {
     const channel = await this.channelModel.findById(channelId);
 
@@ -92,6 +85,20 @@ export class ChannelsService {
     return channel;
   }
 
+  private userIsMember(server: ServerDocument, userId: string) {
+    if (!this.isMember(server, userId)) {
+      throw new ForbiddenException("Vous n'êtes pas membre de ce serveur");
+    }
+    console.log('Vous est bien membre de serveur');
+  }
+
+  private async isServer(channelId: string): Promise<boolean> {
+    const channel = await this.getChannel(channelId);
+    if (channel.type === ChannelType.SERVER) {
+      return true;
+    }
+    return false;
+  }
   //################# Les Requettes #################
 
   // .../servers/:serverId/channels
