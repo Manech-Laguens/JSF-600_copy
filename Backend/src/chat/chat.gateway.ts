@@ -6,6 +6,7 @@ import {
   MessageBody,
 } from '@nestjs/websockets';
 import { Client } from 'node_modules/socket.io/dist/client';
+import { connected } from 'process';
 import { Server, Socket } from 'socket.io';
 
 @WebSocketGateway({
@@ -18,6 +19,7 @@ export class ChatGateway {
   @WebSocketServer()
   server: Server;
 
+  // Diffusion de message au websocket de message_serveur sur le channelID specifique
   @SubscribeMessage('message_serveur')
   handleMessage(
     @MessageBody() data: { channelId: string; text: string; userName: string },
@@ -33,6 +35,7 @@ export class ChatGateway {
     console.log(`Message émis dans la room ${data.channelId}`);
   }
 
+  // gestion brodcast de qui est en train de taper dans la room channelId
   @SubscribeMessage('user_typing')
   handleTyping(
     @MessageBody()
@@ -63,7 +66,7 @@ export class ChatGateway {
       `Statut mis à jour pour ${data.userId} : ${data.status} dans chat.gateways`,
     );
   }
-
+  // diffusion generale de qui est connecté dans quel serveur
   @SubscribeMessage('idServerUser')
   handleServerUpdate(
     @MessageBody() data: { idServer: string },
@@ -86,17 +89,25 @@ export class ChatGateway {
 
   @SubscribeMessage('idChannelUser')
   handleChannelUpdate(
-    @MessageBody() data: { idChannel: string },
+    @MessageBody() data: { idChannel: string; idServer: string },
     @ConnectedSocket() client: Socket,
   ) {
-    // on vire le user de tous les room sauf la sienne
+    // on vire le user de tous les room sauf la sienne. un petit nettoyage ça fait toujours du bien.
     const currentRooms = Array.from(client.rooms);
     currentRooms.forEach((room) => {
       if (room !== client.id) client.leave(room);
     });
 
+    // pour la gestion du ban vu que c'est dans un serveur il faut aussi etre dans un serveur room donc
+    // le clien doit etre dans un room channel et dans une roomm server
     // on fait rejoidnre le  user dans le idchannel selectionnel
-    client.join(data.idChannel);
+
+    if (data.idChannel) {
+      client.join(data.idChannel);
+    }
+    if (data.idServer) {
+      client.join(data.idServer);
+    }
 
     const status = {
       socketId: client.id,
@@ -113,4 +124,15 @@ export class ChatGateway {
       `Le ${client.id} : est connecté sur le channel/room ${data.idChannel} [chat.gateways]`,
     );
   }
+  // // diffusion de l'info aux membre du server qu'il a été banni
+  // @SubscribeMessage('banMember')
+  // handleBanServer(
+  //   @MessageBody() data: { nameUser: string; idServer: string },
+  //   @ConnectedSocket() client: Socket,
+  // ) {
+  //   client.to(data.idServer).emit('banMember', data.nameUser);
+  //   // dans le JSX ajouter un petit commentaire pour dire que l utilisateur x à été bannie
+
+  //   console.log(`L'utilisateur ${data.nameUser} à été banni, paix à son ame`);
+  // }
 }

@@ -39,6 +39,22 @@ export default function MemberList({ selectedServer }) {
       console.error("Erreur changement de rôle:", err);
     }
   };
+  // envoie de la requette pour la banissement d'un user par le owner
+  const handleBan = async (memberId) => {
+    try {
+      await fetcher({
+        url: `/servers/kick/${selectedServer}/members/kick`,
+        method: "PUT",
+        data: { userId: memberId },
+      });
+
+      console.log("lancement requetban");
+
+      setSelectedMemberMenu(null); // Fermer le menu
+    } catch (err) {
+      console.error("Erreur lors du bannisement:", err);
+    }
+  };
 
   useEffect(() => {
     // controlle qu'un serveur est bien selectionné
@@ -90,7 +106,7 @@ export default function MemberList({ selectedServer }) {
 
   useEffect(() => {
     if (!socket) return;
-
+    // Changement du status
     const handleStatusUpdate = (data) => {
       console.log("Statut reçu pour un membre :", data);
       setMembers((prevMembers) =>
@@ -102,10 +118,19 @@ export default function MemberList({ selectedServer }) {
       );
     };
 
+    //Bannissement
+    const handleBanSocket = (data) => {
+      setMembers((prev) =>
+        prev.filter((members) => members.id !== data.userId),
+      );
+    };
+
     socket.on("user_status_updated", handleStatusUpdate);
+    socket.on("banMember", handleBanSocket);
 
     return () => {
       socket.off("user_status_updated", handleStatusUpdate);
+      socket.off("banMember", handleBanSocket);
     };
   }, [socket]);
 
@@ -226,6 +251,13 @@ export default function MemberList({ selectedServer }) {
                             onClick={() => handleRoleChange(user.id, "member")}
                           >
                             Rétrograder Membre
+                          </button>
+                        )}
+
+                      {(user.role === "admin" || user.role === "member") &&
+                        currentUserMember?.role === "owner" && (
+                          <button onClick={() => handleBan(user.id)}>
+                            Bannir ce membre
                           </button>
                         )}
                     </div>

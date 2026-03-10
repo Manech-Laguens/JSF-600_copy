@@ -58,6 +58,7 @@ export const SocketProvider = ({ children }) => {
 
       socket.emit("idChannelUser", {
         idChannel: idChannel,
+        idServer: idServer,
       });
 
       socket.emit("idServerUser", {

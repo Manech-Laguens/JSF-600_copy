@@ -20,6 +20,7 @@ import { Server, ServerDocument, UserRole } from './server.schema';
 import { User, UserDocument } from '../auth/user.schema'; // Ajustez le chemin selon votre structure
 import { Channel, ChannelDocument } from '../channels/channels.schema';
 import { nanoid } from 'nanoid';
+import { ChatGateway } from 'src/chat/chat.gateway';
 
 @Injectable()
 export class ServerService {
@@ -27,6 +28,7 @@ export class ServerService {
     @InjectModel(Server.name) private serverModel: Model<ServerDocument>,
     @InjectModel(User.name) private userModel: Model<UserDocument>,
     @InjectModel(Channel.name) private channelModel: Model<ChannelDocument>,
+    private readonly ChatGateway: ChatGateway,
   ) {}
 
   // FONCTIONS INTERMÉDIAIRES QUI SERONT UTILISÉS DANS LES REQUETTES
@@ -423,7 +425,7 @@ export class ServerService {
       member,
     };
   }
-  // suppression d'un membre par le owner
+  // suppression d'un membre par le owner et on broadcast avec le chatGateway
   async kickMember(serverId: string, kickedID: string, requestUserId: string) {
     const server = await this.serverModel.findById(serverId);
     if (!server) throw new NotFoundException('Serveur non trouvé');
@@ -433,6 +435,8 @@ export class ServerService {
         'Seul le owner peut faire cette demande de ban',
       );
     }
+    const userkick = await this.userModel.findById(kickedID);
+    if (!userkick) throw new NotFoundException('Utilisateur non trouvé');
 
     await this.serverModel.findByIdAndUpdate(serverId, {
       $pull: { members: { userId: new Types.ObjectId(kickedID) } },
@@ -441,6 +445,15 @@ export class ServerService {
     await this.userModel.findByIdAndUpdate(kickedID, {
       $pull: { serverIds: new Types.ObjectId(serverId) },
     });
-    return { message: "L 'utilisateur à été banni avec succès " };
+
+    // broadcast de l info à tous les personne sur le serveur
+    this.ChatGateway.server.to(serverId).emit('banMember', {
+      username: userkick.username,
+      userId: kickedID,
+    });
+
+    return {
+      message: `L'utilisateur ${userkick.username} à été banni avec succès par le maitre de ces lieux `,
+    };
   }
 }

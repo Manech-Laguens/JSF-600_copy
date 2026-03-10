@@ -110,14 +110,15 @@ export class ServerController {
     );
   }
   // kickage de membre et admin
-  @Post(':id/members/kick')
+  @Put('kick/:id/members/kick')
   async kickMember(
     @Param('id') serverId: string,
-    @Body() KickMemberDto: KickMemberDto,
+    @Body() KickDto: KickMemberDto,
     @Request() req,
   ) {
+    // console.log('BODY reçus: ', KickDto);
     const requesterId = req.user.userId;
-    const targetId = KickMemberDto.userId;
+    const targetId = KickDto.userId;
 
     return await this.serverService.kickMember(serverId, targetId, requesterId);
   }

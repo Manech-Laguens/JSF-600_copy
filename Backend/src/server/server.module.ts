@@ -3,6 +3,7 @@ import { ServerService } from './server.service';
 import { ServerController } from './server.controller';
 import { ServerGateway } from './server.gateway';
 import { Server, ServerSchema } from './server.schema';
+import { ChatGateway } from 'src/chat/chat.gateway';
 import { MongooseModule } from '@nestjs/mongoose';
 import { User, UserSchema } from 'src/auth/user.schema';
 import { Channel, ChannelSchema } from '../channels/channels.schema';
@@ -16,7 +17,7 @@ import { Channel, ChannelSchema } from '../channels/channels.schema';
     ]),
   ],
   controllers: [ServerController],
-  providers: [ServerService, ServerGateway],
+  providers: [ServerService, ServerGateway, ChatGateway],
   exports: [ServerService], // Permet d'utiliser ServerService dans d'autres modules
 })
 export class ServerModule {}
