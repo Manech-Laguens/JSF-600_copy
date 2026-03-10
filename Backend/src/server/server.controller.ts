@@ -110,7 +110,7 @@ export class ServerController {
     );
   }
   // kickage de membre et admin
-  @Post(':id/members/:memberId')
+  @Post(':id/members/kick')
   async kickMember(
     @Param('id') serverId: string,
     @Body() KickMemberDto: KickMemberDto,
@@ -119,10 +119,6 @@ export class ServerController {
     const requesterId = req.user.userId;
     const targetId = KickMemberDto.userId;
 
-    return await this.serverService.kickMember(
-      serverId,
-      KickMemberDto.userId,
-      requesterId,
-    );
+    return await this.serverService.kickMember(serverId, targetId, requesterId);
   }
 }
