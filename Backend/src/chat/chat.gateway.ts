@@ -98,7 +98,7 @@ export class ChatGateway {
       if (room !== client.id) client.leave(room);
     });
 
-    // pour la gestion du ban vu que c'est dans un serveur il faut aussi etre dans un serveur room donc
+    // pour la gestion du ban vu que c'est dans utimestamp: new Date(),n serveur il faut aussi etre dans un serveur room donc
     // le clien doit etre dans un room channel et dans une roomm server
     // on fait rejoidnre le  user dans le idchannel selectionnel
 

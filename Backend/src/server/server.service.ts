@@ -21,6 +21,7 @@ import { User, UserDocument } from '../auth/user.schema'; // Ajustez le chemin s
 import { Channel, ChannelDocument } from '../channels/channels.schema';
 import { nanoid } from 'nanoid';
 import { ChatGateway } from 'src/chat/chat.gateway';
+import { BanType, SocketNews } from 'src/websocket/websocket.context';
 
 @Injectable()
 export class ServerService {
@@ -29,6 +30,7 @@ export class ServerService {
     @InjectModel(User.name) private userModel: Model<UserDocument>,
     @InjectModel(Channel.name) private channelModel: Model<ChannelDocument>,
     private readonly ChatGateway: ChatGateway,
+    private readonly socketNews: SocketNews,
   ) {}
 
   // FONCTIONS INTERMÉDIAIRES QUI SERONT UTILISÉS DANS LES REQUETTES
@@ -425,7 +427,7 @@ export class ServerService {
       member,
     };
   }
-  // suppression d'un membre par le owner et on broadcast avec le chatGateway
+  // suppression d'un membre(kick seulement) par le owner et on broadcast avec le chatGateway
   async kickMember(serverId: string, kickedID: string, requestUserId: string) {
     const server = await this.serverModel.findById(serverId);
     if (!server) throw new NotFoundException('Serveur non trouvé');
@@ -447,13 +449,69 @@ export class ServerService {
     });
 
     // broadcast de l info à tous les personne sur le serveur
-    this.ChatGateway.server.to(serverId).emit('banMember', {
-      username: userkick.username,
-      userId: kickedID,
-    });
+    // this.ChatGateway.server.to(serverId).emit('banMember', {
+    //   username: userkick.username,
+    //   userId: kickedID,
+    //   typeban: 'Kick',
+    // });
+
+    this.socketNews.emitKick(
+      this.ChatGateway.server,
+      serverId,
+      kickedID,
+      userkick.username,
+    );
 
     return {
       message: `L'utilisateur ${userkick.username} à été banni avec succès par le maitre de ces lieux `,
     };
+  }
+  // service pour la banissement permanent et temporaire blockage invitation sur le permanent broadcast info
+  async banMember(
+    serverId: string,
+    bannedID: string,
+    requestUserId: string,
+    duration: number | null,
+  ) {
+    // voir si amélioration possible avec condiction !
+    const expiresAt = duration
+      ? new Date(Date.now() + duration * 60 * 1000)
+      : null;
+    const server = await this.serverModel.findById(serverId);
+    if (!server) throw new NotFoundException('Serveur non trouvé');
+
+    if (server.ownerId.toString() !== requestUserId) {
+      throw new ForbiddenException(
+        'Seul le owner peut faire cette demande de ban',
+      );
+    }
+    const userBan = await this.userModel.findById(bannedID);
+    if (!userBan) throw new NotFoundException('Utilisateur non trouvé');
+
+    await this.serverModel.findByIdAndUpdate(serverId, {
+      $pull: { members: { userId: new Types.ObjectId(bannedID) } },
+      $push: {
+        bans: {
+          userId: new Types.ObjectId(bannedID),
+          pseudo: userBan.username,
+          expiresAt: expiresAt,
+        },
+      },
+    });
+
+    await this.userModel.findByIdAndUpdate(bannedID, {
+      $pull: { serverIds: new Types.ObjectId(serverId) },
+    });
+
+    const typeDuBan = duration ? BanType.TEMP_BAN : BanType.PERMA_BAN;
+
+    this.socketNews.emitBan(
+      this.ChatGateway.server,
+      serverId,
+      bannedID,
+      userBan.username,
+      BanType.TEMP_BAN,
+      duration ?? undefined,
+    );
   }
 }

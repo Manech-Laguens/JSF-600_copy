@@ -7,6 +7,7 @@ import { ChatGateway } from 'src/chat/chat.gateway';
 import { MongooseModule } from '@nestjs/mongoose';
 import { User, UserSchema } from 'src/auth/user.schema';
 import { Channel, ChannelSchema } from '../channels/channels.schema';
+import { SocketNews } from 'src/websocket/websocket.context';
 
 @Module({
   imports: [
@@ -17,7 +18,7 @@ import { Channel, ChannelSchema } from '../channels/channels.schema';
     ]),
   ],
   controllers: [ServerController],
-  providers: [ServerService, ServerGateway, ChatGateway],
+  providers: [ServerService, ServerGateway, ChatGateway, SocketNews],
   exports: [ServerService], // Permet d'utiliser ServerService dans d'autres modules
 })
 export class ServerModule {}

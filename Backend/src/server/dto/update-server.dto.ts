@@ -39,3 +39,11 @@ export class KickMemberDto {
   @IsNotEmpty({ message: 'le code user est requis' })
   userId: string;
 }
+
+export class BanMemberDto {
+  @IsString()
+  userId: String;
+
+  @IsString()
+  duration: string;
+}

@@ -24,6 +24,25 @@ export class ServerMember {
 
 export const ServerMemberSchema = SchemaFactory.createForClass(ServerMember);
 
+// nouvelle sous cathégorie pour les ban
+
+@Schema({ _id: false })
+export class ServerBan {
+  @Prop({ type: Types.ObjectId, ref: 'User', required: true })
+  userId: Types.ObjectId;
+
+  @Prop({ type: String })
+  pseudo: string;
+
+  @Prop({ type: Date, default: null })
+  expiresAt: Date | null;
+
+  @Prop({ type: Date, default: Date.now })
+  bannedAt: Date;
+}
+
+export const ServerBanSchema = SchemaFactory.createForClass(ServerBan);
+
 @Schema({ timestamps: true })
 export class Server {
   @Prop({ required: true, trim: true })
@@ -37,6 +56,9 @@ export class Server {
 
   @Prop({ type: [ServerMemberSchema], default: [] })
   members: ServerMember[];
+
+  @Prop({ type: [ServerBanSchema], default: [] })
+  bans: ServerBan[];
 
   @Prop({ type: [Types.ObjectId], ref: 'Channel', default: [] })
   channelIds: Types.ObjectId[];

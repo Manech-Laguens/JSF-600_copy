@@ -14,6 +14,7 @@ import { CreateServerDto } from './dto/create-server.dto';
 import {
   JoinServerDto,
   KickMemberDto,
+  BanMemberDto,
   UpdateMemberRoleDto,
   UpdateServerDto,
 } from './dto/update-server.dto';
@@ -121,5 +122,23 @@ export class ServerController {
     const targetId = KickDto.userId;
 
     return await this.serverService.kickMember(serverId, targetId, requesterId);
+  }
+
+  @Put('ban/:id/members/ban')
+  async banMember(
+    @Param('id') serverId: string,
+    @Body() banDto: BanMemberDto,
+    @Request() req,
+  ) {
+    const requesterId = req.user.userId;
+    const targetId = banDto.userId;
+    const duration = banDto.duration;
+
+    return await this.serverService.banMember(
+      serverId,
+      targetId,
+      requesterId,
+      duration,
+    );
   }
 }
