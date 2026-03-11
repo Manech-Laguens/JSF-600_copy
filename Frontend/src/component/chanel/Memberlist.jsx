@@ -123,6 +123,17 @@ export default function MemberList({ selectedServer }) {
       setMembers((prev) =>
         prev.filter((members) => members.id !== data.userId),
       );
+      console.log("le data.userId : ", data.userId);
+      console.log("le idUser : ", idUser);
+
+      if (data.userId === idUser) {
+        {
+          alert(
+            "Vous avez été banni de ces lieux ne revenez plus sans invitation et reflechisez au concequance de vos actes",
+          );
+          window.location.href = "/chat";
+        }
+      }
     };
 
     socket.on("user_status_updated", handleStatusUpdate);
@@ -132,7 +143,7 @@ export default function MemberList({ selectedServer }) {
       socket.off("user_status_updated", handleStatusUpdate);
       socket.off("banMember", handleBanSocket);
     };
-  }, [socket]);
+  }, [socket, idUser]);
 
   const getStatusClass = (status) => {
     switch (status) {
