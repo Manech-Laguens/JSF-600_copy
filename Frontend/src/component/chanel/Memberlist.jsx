@@ -15,6 +15,9 @@ export default function MemberList({ selectedServer }) {
   const [members, setMembers] = useState([]);
   const { socket, idUser } = useSocket();
   const [selectedMemberMenu, setSelectedMemberMenu] = useState(null);
+  const [isBanModalOpen, setIsBanModalOpen] = useState(false);
+  const [selectedUser, setSelectedUser] = useState(null);
+  const [banDuration, setBanDuration] = useState(10); // 10 min par defaut pour eviter les erreurs de ban permanant
 
   // le role du l'utilisateur
   const currentUserMember = members.find((m) => m.id === idUser);
@@ -40,7 +43,7 @@ export default function MemberList({ selectedServer }) {
     }
   };
   // envoie de la requette pour la banissement d'un user par le owner
-  const handleBan = async (memberId) => {
+  const handlekick = async (memberId) => {
     try {
       await fetcher({
         url: `/servers/kick/${selectedServer}/members/kick`,
@@ -48,12 +51,34 @@ export default function MemberList({ selectedServer }) {
         data: { userId: memberId },
       });
 
-      console.log("lancement requetban");
+      console.log("lancement requetkick");
 
       setSelectedMemberMenu(null); // Fermer le menu
     } catch (err) {
+      console.error("Erreur lors du kick:", err);
+    }
+  };
+
+  const handleBan = async (memberId) => {
+    try {
+      await fetcher({
+        url: `/servers/ban/${selectedServer}/members/ban`,
+        method: "PUT",
+        data: { userId: memberId, duration: banDuration },
+      });
+
+      console.log("lancement requetban");
+
+      setSelectedMemberMenu(null); // Fermer le menu
+      setIsBanModalOpen(false);
+    } catch (err) {
       console.error("Erreur lors du bannisement:", err);
     }
+  };
+  // voir pour faire une deuxieme validation en acte irréversible
+  const openBanModule = (user) => {
+    setSelectedUser(user);
+    setIsBanModalOpen(true);
   };
 
   useEffect(() => {
@@ -267,8 +292,22 @@ export default function MemberList({ selectedServer }) {
 
                       {(user.role === "admin" || user.role === "member") &&
                         currentUserMember?.role === "owner" && (
-                          <button onClick={() => handleBan(user.id)}>
+                          <button onClick={() => handlekick(user.id)}>
                             Bannir ce membre
+                          </button>
+                        )}
+
+                      {(user.role === "admin" || user.role === "member") &&
+                        currentUserMember?.role === "owner" && (
+                          <button onClick={() => openBanModule(user)}>
+                            Bannir Temporairement
+                          </button>
+                        )}
+
+                      {(user.role === "admin" || user.role === "member") &&
+                        currentUserMember?.role === "owner" && (
+                          <button onClick={() => handleBan(user.id)}>
+                            ! Bannir Permanent !
                           </button>
                         )}
                     </div>
@@ -279,6 +318,32 @@ export default function MemberList({ selectedServer }) {
           );
         })}
       </div>
+      {isBanModalOpen && (
+        <div className="modal-overlay" onClick={() => setIsBanModalOpen(false)}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+            <h3>Bannir temporairement : {selectedUser?.username}</h3>
+            <p>Durée en minutes : </p>
+
+            <input
+              type="number"
+              className="ban-input"
+              value={banDuration}
+              onChange={(e) => setBanDuration(parseInt(e.target.value) || 0)}
+              min="1"
+            />
+
+            <div className="modal-actions">
+              <button onClick={() => setIsBanModalOpen(false)}>Annuler</button>
+              <button
+                className="confirm-ban-btn"
+                onClick={() => handleBan(selectedUser.id)}
+              >
+                Confirmer le Ban
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -161,25 +161,52 @@ export class ServerService {
     };
   }
 
-  // GET /servers - List user's servers
+  // Retour de la GET pour avoir la liste des serveur , controle avec les ban
   async findUserServers(userId: string) {
-    console.log('Service FindUserServers (server.service)');
-    const user = await this.userModel
-      .findById(userId) // retourne le document qui a cet id
+    const now = new Date();
 
-      // Replaces ObjectId fields with actual documents from the referenced collection using the ref option in the schema.
-      // dans le db on stock uniquement les id des serveurs MAIS populate recupere les donnés du reste de l'objet (donc on a TOUT les infos du server après)
-      .populate('serverIds')
+    // On regarde si il est membre ou bani
+    const servers = await this.serverModel.find({
+      $or: [
+        { 'members.userId': new Types.ObjectId(userId) },
+        { 'bans.userId': new Types.ObjectId(userId) },
+      ],
+    });
 
-      //https://mongoosejs.com/docs/tutorials/lean.html -> Convertit le résultat Mongoose en plain JavaScript object
-      // non seulement c'est ce dont on a besoin, ça rend la compilation plus rapide aussi
-      .lean();
+    const validServers: ServerDocument[] = [];
 
-    if (!user) {
-      throw new UnauthorizedException('Utilisateur non authentifié');
+    for (const server of servers) {
+      const banIndex = server.bans.findIndex(
+        (b) => b.userId.toString() === userId,
+      );
+      // parce que a chaque fois ça plantait avec jsx donc -1 c'est dire ok j'ai rien trouvé pour un index
+      if (banIndex !== -1) {
+        const ban = server.bans[banIndex];
+        // controle de l'expiration et on met a jours si dépassé.
+        if (ban.expiresAt && new Date(ban.expiresAt) < now) {
+          server.bans.splice(banIndex, 1);
+          const isMember = server.members.some(
+            (m) => m.userId.toString() === userId,
+          );
+
+          if (!isMember) {
+            server.members.push({
+              userId: new Types.ObjectId(userId),
+              role: UserRole.MEMBER,
+              joinedAt: new Date(),
+            });
+          }
+
+          await server.save();
+
+          validServers.push(server);
+        }
+      } else {
+        validServers.push(server);
+      }
     }
 
-    return user.serverIds;
+    return validServers;
   }
 
   //GET /server/{id} - Get server details
@@ -197,6 +224,7 @@ export class ServerService {
     }
 
     // Vérifier que l'utilisateur est membre -------> DEMANDER SI C'EST UTILE
+    // je ne sais pas quoi te dire !
     if (!this.isMember(server, userId)) {
       throw new ForbiddenException("Vous n'êtes pas membre de ce serveur");
     }
