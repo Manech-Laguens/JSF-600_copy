@@ -18,6 +18,7 @@ export const SocketProvider = ({ children }) => {
   const [typingUsers, setTypingUsers] = useState([]);
   const [serverList, setServerList] = useState([]);
   const [idUser, setIdUser] = useState("");
+  const [avatar, setAvatar] = useState(null);
 
   useEffect(() => {
     const newSocket = io("http://localhost:3000", {
@@ -87,6 +88,8 @@ export const SocketProvider = ({ children }) => {
         setServerList,
         setIdUser,
         idUser,
+        avatar,
+        setAvatar,
       }}
     >
       {children}

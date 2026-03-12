@@ -183,7 +183,7 @@ export class MessagesService {
 
     const populatedMessage = await newMessage.populate({
       path: 'authorId',
-      select: 'username name',
+      select: 'username name avatar',
     });
     console.log('messagepop : ', populatedMessage);
 
@@ -241,7 +241,7 @@ export class MessagesService {
       path: 'messageIds',
       populate: {
         path: 'authorId',
-        select: 'username name status',
+        select: 'username name status avatar',
       },
       options: {
         // Trier par date (plus ancien en premier)

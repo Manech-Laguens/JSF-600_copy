@@ -16,6 +16,8 @@ export default function Message({
     message.author?._id || message.authorId?._id || message.authorId || null;
   const messageTimestamp = message.createdAt || message.date;
 
+  const authorAvatar = message.author?.avatar || message.authorId?.avatar; // stocke l'image
+
   const formatMessageDate = (rawDate) => {
     if (!rawDate) return "";
     const now = new Date();
@@ -87,7 +89,11 @@ export default function Message({
     <div className={`message ${showAvatar ? "with-avatar" : ""}`}>
       {showAvatar ? (
         <div className="message-avatar">
-          {message.author?.avatar || authorName.charAt(0).toUpperCase()}
+          {authorAvatar ? (
+            <img src={authorAvatar} alt="avatar" className="avatar-img" />
+          ) : (
+            authorName.charAt(0).toUpperCase()
+          )}
         </div>
       ) : (
         <div className="message-timestamp-hover">

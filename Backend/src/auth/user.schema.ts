@@ -31,6 +31,9 @@ export class User {
 
   @Prop({ default: Date.now })
   timestamp_creation: Date;
+
+  @Prop({ default: null })
+  avatar: string;
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);

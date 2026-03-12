@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   UnauthorizedException,
@@ -152,6 +153,14 @@ export class AuthService {
     await user.save();
 
     return 'Succes';
+  }
+
+  async updateAvatar(userId: string, avatar: string) {
+    if (avatar && avatar.length > 1_400_000) {
+      throw new BadRequestException('Image trop lourde (max 1MB)');
+    }
+    await this.userModel.findByIdAndUpdate(userId, { avatar });
+    return 'image updated';
   }
 
   async remove(id: string) {

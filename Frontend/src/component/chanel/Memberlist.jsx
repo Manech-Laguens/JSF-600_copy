@@ -66,6 +66,7 @@ export default function MemberList({ selectedServer }) {
               name: member.userId.name,
               status: member.userId.status || "offline",
               role: member.role,
+              avatar: member.userId.avatar || null,
             };
           })
           .sort((a, b) => {
@@ -170,7 +171,15 @@ export default function MemberList({ selectedServer }) {
                   >
                     <div className="member-avatar-wrapper">
                       <div className="member-avatar">
-                        {user.username.charAt(0).toUpperCase()}
+                        {user.avatar ? (
+                          <img
+                            src={user.avatar}
+                            alt="avatar"
+                            className="avatar-img"
+                          />
+                        ) : (
+                          user.username.charAt(0).toUpperCase()
+                        )}
                       </div>
                       <div
                         className={`member-status ${getStatusClass(user.status)}`}
