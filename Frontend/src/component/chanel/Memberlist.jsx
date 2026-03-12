@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { fetcher } from "../../lib/axios";
 import { useSocket } from "../../context/socketContext";
 import { Crown, ShieldCheck } from "lucide-react";
+import { BanModal, BanModalTotal } from "../modals/BanModal";
 
 const ROLE_PRIORITY = {
   // a voir comment rendre ca dynamique plus tard
@@ -16,6 +17,7 @@ export default function MemberList({ selectedServer }) {
   const { socket, idUser } = useSocket();
   const [selectedMemberMenu, setSelectedMemberMenu] = useState(null);
   const [isBanModalOpen, setIsBanModalOpen] = useState(false);
+  const [isPermaBanModalOpen, setIsPermaBanModalOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
   const [banDuration, setBanDuration] = useState(10); // 10 min par defaut pour eviter les erreurs de ban permanant
 
@@ -79,6 +81,12 @@ export default function MemberList({ selectedServer }) {
   const openBanModule = (user) => {
     setSelectedUser(user);
     setIsBanModalOpen(true);
+  };
+
+  const openBanModuleT = (user) => {
+    setSelectedUser(user);
+    setBanDuration(null);
+    setIsPermaBanModalOpen(true);
   };
 
   useEffect(() => {
@@ -153,12 +161,26 @@ export default function MemberList({ selectedServer }) {
       console.log("le idUser : ", idUser);
 
       if (data.userId === idUser) {
-        {
-          alert(
-            "Vous avez été banni de ces lieux ne revenez plus sans invitation et reflechisez au concequance de vos actes",
-          );
-          window.location.href = "/chat";
+        let messageBan = "";
+
+        switch (data.typeban) {
+          case "KICK":
+            messageBan =
+              "Vous avez été expulsé du serveur.C'est probablement pour votre comportement! Vous pouvez essayer de revenir avec une invitation.";
+            break;
+
+          case "TEMP_BAN":
+            messageBan = `Vous avez été banni temporairement pour une durée de ${data.duration} minutes. Réfléchissez à vos actes !`;
+            break;
+
+          case "PERMA_BAN":
+            messageBan =
+              "Vous avez été banni définitivement de ces lieux. Ne revenez plus jamais.";
+            break;
         }
+
+        alert(messageBan);
+        window.location.href = "/chat";
       }
     };
 
@@ -315,8 +337,8 @@ export default function MemberList({ selectedServer }) {
 
                       {(user.role === "admin" || user.role === "member") &&
                         currentUserMember?.role === "owner" && (
-                          <button onClick={() => handleBan(user.id)}>
-                            ! Bannir Permanent !
+                          <button onClick={() => openBanModuleT(user)}>
+                            ! Ban Permanent !
                           </button>
                         )}
                     </div>
@@ -327,32 +349,20 @@ export default function MemberList({ selectedServer }) {
           );
         })}
       </div>
-      {isBanModalOpen && (
-        <div className="modal-overlay" onClick={() => setIsBanModalOpen(false)}>
-          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-            <h3>Bannir temporairement : {selectedUser?.username}</h3>
-            <p>Durée en minutes : </p>
-
-            <input
-              type="number"
-              className="ban-input"
-              value={banDuration}
-              onChange={(e) => setBanDuration(parseInt(e.target.value) || 0)}
-              min="1"
-            />
-
-            <div className="modal-actions">
-              <button onClick={() => setIsBanModalOpen(false)}>Annuler</button>
-              <button
-                className="confirm-ban-btn"
-                onClick={() => handleBan(selectedUser.id)}
-              >
-                Confirmer le Ban
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <BanModal
+        isOpen={isBanModalOpen}
+        onClose={() => setIsBanModalOpen(false)}
+        user={selectedUser}
+        duration={banDuration}
+        setDuration={setBanDuration}
+        onConfirm={handleBan}
+      />
+      <BanModalTotal
+        isOpen={isPermaBanModalOpen}
+        onClose={() => setIsPermaBanModalOpen(false)}
+        user={selectedUser}
+        onConfirm={handleBan}
+      />
     </div>
   );
 }

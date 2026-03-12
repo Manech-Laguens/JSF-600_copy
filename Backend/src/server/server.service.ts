@@ -483,10 +483,12 @@ export class ServerService {
     //   typeban: 'Kick',
     // });
 
+    // on broadcast l info avec le nouveau websocker :)
     this.socketNews.emitKick(
       this.ChatGateway.server,
       serverId,
       kickedID,
+      BanType.KICK,
       userkick.username,
     );
 
@@ -539,7 +541,7 @@ export class ServerService {
       serverId,
       bannedID,
       userBan.username,
-      BanType.TEMP_BAN,
+      typeDuBan,
       duration ?? undefined,
     );
   }

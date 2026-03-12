@@ -41,7 +41,13 @@ export class SocketNews {
     }
   }
 
-  emitKick(server: Server, serverId: string, userId: string, userName: string) {
+  emitKick(
+    server: Server,
+    serverId: string,
+    userId: string,
+    userName: string,
+    typeban: string,
+  ) {
     if (!server) {
       console.error(
         "Le serveur Socket.io n'est pas initialisé depuis son utilisation",
