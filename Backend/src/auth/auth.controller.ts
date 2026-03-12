@@ -90,4 +90,10 @@ export class getController {
     const userId = req.user?.userId;
     return this.authService.getMe(userId);
   }
+
+  @Patch('me/avatar')
+  async updateAvatar(@Request() req, @Body('avatar') avatar: string) {
+    const userId = req.user?.userId;
+    return this.authService.updateAvatar(userId, avatar);
+  }
 }

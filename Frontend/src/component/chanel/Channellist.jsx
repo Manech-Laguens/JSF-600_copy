@@ -16,12 +16,13 @@ export default function ChannelList({
 }) {
   const [showStatusMenu, setShowStatusMenu] = useState(false);
   const statusMenuRef = useRef(null);
-  const { isStatus, setIsStatus, pseudo } = useSocket();
-  const [hoveredChannelId, setHoveredChannelId] = useState(null); // ne pas supp jsuis dessus
+  const { isStatus, setIsStatus, pseudo, avatar, setAvatar } = useSocket();
+  const [hoveredChannelId, setHoveredChannelId] = useState(null);
   const [newChannelName, setNewChannelName] = useState("");
   const [createOpen, setCreateOpen] = useState(false);
-  const { idServer } = useSocket();
+  const { idServer, idUser } = useSocket();
   const [localChannels, setLocalChannels] = useState(channels);
+  const avatarInputRef = useRef(null);
 
   // Fermer le menu de statut en cliquant à l'extérieur
   useEffect(() => {
@@ -88,6 +89,28 @@ export default function ChannelList({
     } catch (error) {
       console.error("Erreur lors de la déconnexion:", error);
     }
+  };
+
+  const handleAvatarChange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (file.size > 1_000_000) {
+      alert("Image trop lourde (max 1MB)");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const base64 = reader.result;
+      await fetcher({
+        url: "/me/avatar",
+        method: "PATCH",
+        data: { avatar: base64 },
+      });
+      setAvatar(base64);
+    };
+    reader.readAsDataURL(file);
   };
 
   // creation du chan
@@ -199,7 +222,23 @@ export default function ChannelList({
       <div className="user-profile">
         <div className="user-info">
           <div className="user-avatar-wrapper">
-            <div className="user-avatar">:)</div>
+            <div
+              className="user-avatar clickable"
+              onClick={() => avatarInputRef.current.click()}
+            >
+              {avatar ? (
+                <img src={avatar} alt="avatar" className="avatar-img" />
+              ) : (
+                ":)"
+              )}
+            </div>
+            <input
+              ref={avatarInputRef}
+              type="file"
+              accept="image/*"
+              style={{ display: "none" }}
+              onChange={handleAvatarChange}
+            />
             <div
               className={`user-status ${getStatusColor(currentUserStatus)}`}
               onClick={() => setShowStatusMenu(!showStatusMenu)}

@@ -396,7 +396,7 @@ export class ServerService {
 
     const populatedServer = await server.populate(
       'members.userId',
-      'username name email status',
+      'username name email status avatar', // infos qu'on veut recup du user
     );
 
     return populatedServer.members;

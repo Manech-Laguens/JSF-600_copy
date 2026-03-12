@@ -25,6 +25,7 @@ export default function ChatPage() {
     pseudo,
     setPseudo,
     setIdUser,
+    setAvatar,
     serverList,
   } = useSocket();
   //#####################################################################################
@@ -80,6 +81,7 @@ export default function ChatPage() {
       setPseudo(response.data.username);
       console.log("L'utilisateur à le pseudo : ", response.data.username);
       setIdUser(response.data._id);
+      setAvatar(response.data.avatar);
     }
     infoUser();
   }, []);

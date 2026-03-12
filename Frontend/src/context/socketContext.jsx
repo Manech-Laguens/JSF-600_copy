@@ -18,6 +18,7 @@ export const SocketProvider = ({ children }) => {
   const [typingUsers, setTypingUsers] = useState([]);
   const [serverList, setServerList] = useState([]);
   const [idUser, setIdUser] = useState("");
+  const [avatar, setAvatar] = useState(null);
 
   // activation de la connexion websocket à l'ouverture
   useEffect(() => {
@@ -91,6 +92,8 @@ export const SocketProvider = ({ children }) => {
         setServerList,
         setIdUser,
         idUser,
+        avatar,
+        setAvatar,
       }}
     >
       {children}
