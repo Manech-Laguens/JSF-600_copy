@@ -102,13 +102,23 @@ export default function ChannelList({
 
     const reader = new FileReader();
     reader.onload = async () => {
-      const base64 = reader.result;
-      await fetcher({
-        url: "/me/avatar",
-        method: "PATCH",
-        data: { avatar: base64 },
-      });
-      setAvatar(base64);
+      const img = new Image();
+      img.onload = async () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = 64;
+        canvas.height = 64;
+        const contx = canvas.getContext("2d");
+        contx.drawImage(img, 0, 0, 64, 64);
+        const resizedBase64 = canvas.toDataURL("image/png", 0.8);
+
+        fetcher({
+          url: "/me/avatar",
+          method: "PATCH",
+          data: { avatar: resizedBase64 },
+        });
+        setAvatar(resizedBase64);
+      };
+      img.src = reader.result;
     };
     reader.readAsDataURL(file);
   };
