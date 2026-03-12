@@ -477,6 +477,7 @@ export class ServerService {
     const expiresAt = duration
       ? new Date(Date.now() + duration * 60 * 1000)
       : null;
+
     const server = await this.serverModel.findById(serverId);
     if (!server) throw new NotFoundException('Serveur non trouvé');
 

@@ -42,8 +42,9 @@ export class KickMemberDto {
 
 export class BanMemberDto {
   @IsString()
-  userId: String;
+  userId: string;
 
-  @IsString()
-  duration: string;
+  @IsInt()
+  @IsOptional()
+  duration: number;
 }
